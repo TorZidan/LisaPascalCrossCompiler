@@ -7,6 +7,18 @@ generator, the tool-install utility, and the icon and disk-image utilities. All
 of them are written in Python 3 (standard library only) and produce outputs
 identical, byte for byte, to those written by the Lisa Workshop.
 
+## Proposed software development process for Lisa Office System apps using the **[LisaEm](https://github.com/arcanebyte/lisaem)** emulator
+
+You don't need the Workshop development environment any more, and you don't need to restart your LisaEm emulator. Here is how:
+
+1. Write the code on your PC, using your favorite editor.
+1. Use a shell script to compile, link and install the app on a floppy disk image, e.g. [like this](https://github.com/TorZidan/LisaSerialFtp/blob/main/src/client/make.sh).
+1. Run Lisa Office System in LisaEm on your PC (there is no need to restart the emulator).
+1. Mount the floppy disk image in LisaEm and run your app from there by double-clicking on its icon (there is no need to drag/drop it to the ProFile). Test. Once finished, eject the floppy disk image (from the LOS menu "Housekeeping -> Eject micro diskette"). This ensures that LOS will properly exit the app, so that you can start fresh at the next iteration.
+1. Go to step 1, rinse and repeat, until you have a working app.
+
+## Compiling and Linking
+
 The compiler ([`pascal/`](pascal/README.md)) is 1:1 translation of the  pascal
 compiler `pascal.obj` in Workshop. It has two passes:
 
@@ -15,38 +27,38 @@ compiler `pascal.obj` in Workshop. It has two passes:
 | Front end | `.TEXT` -> `.I` (I-code) | `pascal/pascal.py` |
 | Code generator | `.I` -> `.OBJ` (MC68000) | `pascal/code.py` |
 
-`pascal/lpc.py` runs both passes, and the Linker when asked. See
-[`pascal/README.md`](pascal/README.md) for the compiler's modules.
+`pascal/lpc.py` (short for "lisa pascal compiler") runs both passes, and also the Linker, when asked. 
+Therefore, we recommend using it for all your compiling+linking needs.
 
-## Run
+Everything is written in Python, so nothing needs to be built. 
 
-Nothing needs to be built. The typical use is to run both passes
+### Compiling
+
+The typical use of the compiler is to run both passes
 (`.TEXT` -> `.I` and then  `.I` -> `.OBJ`) in one command, the way it works
 in Workshop (which is triggered by the default option `$G+`):
 
 ```sh
-pascal/lpc.py MYPROG                              # MYPROG.TEXT -> MYPROG.OBJ
+pascal/lpc.py MYPROG                              # compiles MYPROG.TEXT -> MYPROG.OBJ
 ```
 
-### Answers on the command line
-
-Both passes ask the Workshop's questions (`Input file`, `List file`,
-`I-code file` / `Output file`). **Arguments answer them in order**; a missing
-answer takes the default, as if RETURN was pressed, so the program never waits
-for input. An argument that starts with `$` is an option line, which the front
+If run without arguments, it asks the typical questions (`Input file`, `List file`,
+`I-code file` / `Output file`). An empty 
+answer (just Enter) takes the default. An argument that starts with `$` is an option line, which the front
 end accepts at its first prompt (`$G+`, `$ASM+`, `$ASM ONLY`, `$M+`, `$Efile`,
 ...; see [`pascal/README.md`](pascal/README.md#code-listings) for code
-listings). The prompts and answers are shown, as in a Workshop session:
+listings). The prompts and answers are shown, as in a Workshop session.
+Here are more examples:
 
 ```sh
-pascal/pascal.py '$G-' MYPROG                     # MYPROG.TEXT -> MYPROG.I
-pascal/pascal.py '$G-' '$ASM+' MYPROG MYPROG.LST  # options, input file, listing file
-pascal/code.py MYPROG                             # MYPROG.I -> MYPROG.OBJ
-pascal/lpc.py --2.0 MYPROG                        # Like above, but for Workshop 2.0
-pascal/lpc.py MYPROG '' OTHER                     # MYPROG.TEXT -> OTHER.OBJ, no listing file
+pascal/pascal.py '$G-' MYPROG                     # compiles MYPROG.TEXT -> MYPROG.I
+pascal/pascal.py '$G-' '$ASM+' MYPROG MYPROG.LST  # like above, but uses options, input file, listing file
+pascal/code.py MYPROG                             # code-generates MYPROG.I -> MYPROG.OBJ
+pascal/lpc.py --2.0 MYPROG                        # compiles MYPROG.TEXT -> MYPROG.OBJ, for Workshop 2.0
+pascal/lpc.py MYPROG '' OTHER                     # compiles MYPROG.TEXT -> OTHER.OBJ, no listing file
 ```
 
-`pascal/lpc.py` passes its arguments to the front end and puts `$G+` first
+Implementation details: `pascal/lpc.py` passes its arguments to the front end and puts `$G+` first
 (unless a `$G` option is given). The front end then leaves `PROGCOMM.TEXT` (the
 program-communication buffer; see
 [`pascal/README.md`](pascal/README.md#the-file-progcommtext)) behind, and
@@ -57,23 +69,19 @@ the `.OBJ` file, and deletes the `.I` file and `PROGCOMM.TEXT`. Running
 the default of the 3.0 build): it then leaves the `.I` file and `PROGCOMM.TEXT`
 for `pascal/code.py`.
 
-Only the line prompts are answered from the arguments. "Type SPACE to continue"
-after an error and yes/no questions still read the keyboard (or stdin, where
-end of input means ESC).
-
-### Answers typed or piped
-
-Without arguments the programs ask interactively, or read the answers from
+Answers can be typed or piped: without arguments the programs ask interactively, or it can read the answers from
 stdin:
 
 ```sh
 printf '$G+\nMYPROG\n\n\n' | pascal/lpc.py        # prompts: Input file / List file / Output file
-printf '$G-\nMYPROG\n\n\n' | pascal/pascal.py     # -> MYPROG.I
-printf 'MYPROG\n\n'        | pascal/code.py       # -> MYPROG.OBJ
+printf '$G-\nMYPROG\n\n\n' | pascal/pascal.py     # Compiles MYPROG.TEXT -> MYPROG.I
+printf 'MYPROG\n\n'        | pascal/code.py       # Compiles MYPROG.TEXT -> MYPROG.OBJ
 ```
 
 An empty answer takes the default and end of input (Ctrl-D) acts as ESC.
-`PASERRS.ERR`, the front end's error messages, is in `pascal/`.
+`PASERRS.ERR`, the front end's error messages, is in folder `pascal/`.
+
+See [`pascal/README.md`](pascal/README.md) for the compiler's modules.
 
 ### Linking
 
