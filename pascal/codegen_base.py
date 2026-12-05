@@ -363,10 +363,12 @@ class Opcodes:
 class CodeGeneratorBase:
     """Holds all global state and the main/finalize lifecycle."""
 
-    def __init__(self, rt: LisaRuntime, build30: bool = True) -> None:
+    def __init__(self, rt: LisaRuntime, build: str = '3.0') -> None:
         """Initialize pass-2 code buffers, register slots, symbol tables, and listing/file handles."""
         self.rt: LisaRuntime = rt
-        self.build30: bool = build30
+        self.build: str = build          # the Workshop build: '2.0', '3.0' or '3.9' (builds.py)
+        self.build30: bool = build != '2.0'   # the 3.0 behaviour (3.0 and 3.9)
+        self.build39: bool = build == '3.9'   # the 3.9 behaviour
 
         self.Ic: int = 0
         self.Lc: int = 0

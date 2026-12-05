@@ -817,10 +817,12 @@ class WithRefEntry:
 class PascalCompilerBase:
     """Holds all global state of the Pascal compiler and the main/finalize lifecycle."""
 
-    def __init__(self, rt: LisaRuntime, build30: bool = True) -> None:
+    def __init__(self, rt: LisaRuntime, build: str = '3.0') -> None:
         """Allocate default scanner, symbol-table, I/O, ``Display``, I-code, debug, and optimizer state."""
         self.rt: LisaRuntime = rt
-        self.build30: bool = build30
+        self.build: str = build          # the Workshop build: '2.0', '3.0' or '3.9' (builds.py)
+        self.build30: bool = build != '2.0'   # the 3.0 behaviour (3.0 and 3.9)
+        self.build39: bool = build == '3.9'   # the 3.9 behaviour
 
         self.Token: Symbol = Symbol.ERRSY
         self.Ident: str = '        '
@@ -927,7 +929,7 @@ class PascalCompilerBase:
         self.OptFlag: bool = True
         self.OptLimFlag: bool = True
         self.SwapFlag: bool = False
-        self.CallGen: bool = True if build30 else False
+        self.CallGen: bool = True if self.build30 else False
         self.CallEditor: bool = False
 
         self.PrintErrors: bool = True

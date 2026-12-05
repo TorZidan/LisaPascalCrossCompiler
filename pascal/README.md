@@ -8,9 +8,9 @@ identical, byte for byte, to `pascal.obj` and `code.obj` in Lisa Workshop.
 
 | Program | Description |
 |---|---|
-| `pascal/pascal.py` | Pascal front-end compiler for Workshop 1.0, 2.0, and 3.0 (`.TEXT` -> `.I`; `$G+` default in 3.0, `--2.0` selects the 1.0/2.0 build) |
-| `pascal/code.py` | Motorola 68000 code generator for Workshop 1.0, 2.0, and 3.0 (`.I` -> `.OBJ`; `--2.0` selects the 1.0/2.0 build) |
-| `pascal/lpc.py` | Driver combining front end + code generator + optional Linker (`--link`, `--pack`, `--2.0`) |
+| `pascal/pascal.py` | Pascal front-end compiler for Workshop 1.0, 2.0, and 3.0 (`.TEXT` -> `.I`; `$G+` default in 3.0, `--2.0` selects the 1.0/2.0 build, `--3.9` the 3.9 build) |
+| `pascal/code.py` | Motorola 68000 code generator for Workshop 1.0, 2.0, and 3.0 (`.I` -> `.OBJ`; `--2.0` selects the 1.0/2.0 build, `--3.9` the 3.9 build) |
+| `pascal/lpc.py` | Driver combining front end + code generator + optional Linker (`--link`, `--pack`, `--2.0`, `--3.9`) |
 | `pascal/audit_8char.py` | Audits Pascal `.TEXT` files, `USES` units, and linked libraries for 8-character identifier collisions |
 
 ## Usage
@@ -21,6 +21,9 @@ pascal/lpc.py MYPROG
 
 # Compile for Workshop 1.0 / 2.0:
 pascal/lpc.py --2.0 MYPROG
+
+# Compile for Workshop 3.9 (not implemented yet: compiles as 3.0 does; see builds.py):
+pascal/lpc.py --3.9 MYPROG
 
 # Compile and link with ../linker/lisalinker.py:
 pascal/lpc.py --link MYPROG

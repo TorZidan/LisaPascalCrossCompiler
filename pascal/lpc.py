@@ -20,6 +20,7 @@ ROOT = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+import builds               # noqa: E402
 import code as code_cli      # noqa: E402
 import pascal as pascal_cli  # noqa: E402
 
@@ -27,24 +28,21 @@ import pascal as pascal_cli  # noqa: E402
 def main(argv: list[str] | None = None) -> int:
     """Drive the two-pass Lisa Pascal compilation pipeline and optional linker step.
 
-    Parses ``--2.0``/``--3.0``, ``--link[=libs]``, and ``--pack`` options, prepends
-    ``$G+`` when command-line arguments are supplied without an explicit ``$G`` flag,
-    and runs the front end. If ``PROGCOMM.TEXT`` begins with ``'For Code Gen'``,
+    Parses ``--2.0``/``--3.0``/``--3.9`` (the Workshop build, see builds.py),
+    ``--link[=libs]``, and ``--pack`` options, prepends ``$G+`` when command-line
+    arguments are supplied without an explicit ``$G`` flag, and runs the front end. If ``PROGCOMM.TEXT`` begins with ``'For Code Gen'``,
     chains to the MC68000 code generator with empty stdin and optionally invokes
     ``lisalinker.py`` on the newly written ``.OBJ`` output.
     """
     args = list(sys.argv[1:] if argv is None else argv)
-    build30 = True
+    build = builds.DEFAULT       # as before: lpc.py does not read $BUILD
     link = ''
     pack = False
 
     while args:
         a = args[0]
-        if a == '--2.0':
-            build30 = False
-            args.pop(0)
-        elif a == '--3.0':
-            build30 = True
+        if a in builds.FLAGS:
+            build = builds.FLAGS[a]
             args.pop(0)
         elif a == '--link':
             link = 'IOSPASLIB'
@@ -82,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
             args = ['$G+'] + args
 
     exe_path = os.path.join(HERE, 'pascal.py')
-    rc = pascal_cli.main(args, build30=build30, exe_path=exe_path)
+    rc = pascal_cli.main(args, build=build, exe_path=exe_path)
     if rc != 0:
         return rc
 
@@ -104,10 +102,10 @@ def main(argv: list[str] | None = None) -> int:
         try:
             sys.stdin = io.StringIO('')
             if not link:
-                return code_cli.main([], build30=build30, exe_path=code_exe)
+                return code_cli.main([], build=build, exe_path=code_exe)
             obj_stem = re.sub(r'\.[iI]$', '', second_line)
             mark_time = time.time() - 0.001
-            rc = code_cli.main([], build30=build30, exe_path=code_exe)
+            rc = code_cli.main([], build=build, exe_path=code_exe)
         finally:
             sys.stdin = saved_stdin
         if rc != 0:
