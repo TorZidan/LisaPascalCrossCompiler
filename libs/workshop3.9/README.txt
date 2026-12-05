@@ -15,8 +15,9 @@ extension is written in lowercase, .obj):
                   (the dump's SysCall.Obj, PasLibCall.Obj, OEMSyscall.Obj)
   OBJ/SANELIB.obj  OBJ/SANELIBASM.obj
                   (the dump's OBJ/SANELIB.OBJ and OBJ/SANELIBASM.OBJ)
-  INTRFC/SANELIB.TEXT
-                  (the interface source of the SANE unit)
+Not kept: the dump's INTRFC/SANELIB.TEXT, the interface source of the SANE
+unit (its interface is embedded in OBJ/SANELIB.obj, and the same file is
+for-macintosh/lib/intrfc/SANELib.text).
 Not found in the dump: *IUPASLIB.OBJ, LCORBGLIB.OBJ, QPLIB.OBJ, TKLIB.OBJ,
 TK2LIB.OBJ.  INTRINSIC.LIB still lists their units; for those, use
 libs/workshop3.0.

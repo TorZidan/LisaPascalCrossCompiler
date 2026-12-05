@@ -18,7 +18,7 @@ LISA_BOOT=/path/to/LisaPascalCrossCompiler/libs/workshop3.9 pascal/lpc.py --link
 | [`IOSPASLIB`](IOSPASLIB.md#changes-from-workshop-30) | Updated: `PaslibVersion` 1106, new `%%%zenviron` routine and `haltaddress`/`fpcb` globals in `BlkIOIntr` |
 | `INTRINSIC.LIB` | Same units and libraries as 3.0; only `BlkIOIntr`'s global size and the `PASLIB1`/`PASIOLIB` segment sizes changed, to match the new `iospaslib.obj` |
 | [`OEMSYSCALL`](OEMSYSCALL.md) | New: OEM volume utilities and password-protected file calls |
-| [`SANELIB`](SANELIB.md) | New: the Macintosh SANE (Standard Apple Numerics Environment) numerics library (`OBJ/SANELIB.obj`, `OBJ/SANELIBASM.obj`, interface source `INTRFC/SANELIB.TEXT`) |
+| [`SANELIB`](SANELIB.md) | New: the Macintosh SANE (Standard Apple Numerics Environment) numerics library (`OBJ/SANELIB.obj`, `OBJ/SANELIBASM.obj`) |
 | `TKLIB`, `TK2LIB`, `QPLIB`, `LCORBGLIB` | Not on the Workshop 3.9 disk (the Lisa Toolkit, QuickPort and LisaCalc/LisaGraph libraries). `INTRINSIC.LIB` still lists their units, but a program that uses them can't be linked with this folder; use `libs/workshop3.0` |
 
 ## How `USES` and Library Linking Work
