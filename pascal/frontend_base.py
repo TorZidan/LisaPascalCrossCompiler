@@ -401,6 +401,10 @@ class T:
         self.ClFstField: Optional['N'] = None
         self.ClFstMethod: Optional['N'] = None
         self.CrProc: Optional['N'] = None
+        # SANE types of the 3.9 build (double, comp, extended): their name
+        # (an 8-character Pascal identifier), else None.  They are records
+        # without fields of 8, 8 and 10 bytes (pas_init.py InitStdTypes)
+        self.SANEKind: Optional[str] = None
 
     def copy(self) -> 'T':
         """Return a shallow copy of this type descriptor."""
@@ -842,6 +846,9 @@ class PascalCompilerBase:
         self.SIntPtr: Optional[T] = None
         self.LIntPtr: Optional[T] = None
         self.RealPtr: Optional[T] = None
+        self.DoublePtr: Optional[T] = None   # SANE types (3.9 build)
+        self.CompPtr: Optional[T] = None
+        self.ExtPtr: Optional[T] = None
         self.CharPtr: Optional[T] = None
         self.BoolPtr: Optional[T] = None
         self.TextPtr: Optional[T] = None

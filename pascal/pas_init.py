@@ -324,6 +324,30 @@ class InitMixin:
             self.ProcPtr.Bits = 0
             self.ProcPtr.Bytes = 4
 
+            # The SANE types of the 3.9 build: double and comp (8 bytes),
+            # extended (10 bytes).  They are records without fields, so they
+            # are stored, assigned (block move) and passed as parameters (a
+            # value parameter by address, copied by the callee, as the SANE
+            # library expects) like records, and arithmetic, comparisons and
+            # I/O on them are rejected.  A function may return them (PFHead):
+            # the caller passes the address of the result (GenCall FCTRSLT).
+            def sane_type(name: str, size: int) -> T:
+                t = T(TypeForms.RECORDS)
+                t.FType = False
+                t.Form = TypeForms.RECORDS
+                t.PckdRec = False
+                t.Fields = None
+                t.FstField = None
+                t.VarPart = None
+                t.Bytes = size
+                t.Bits = 0
+                t.SANEKind = name
+                return t
+
+            self.DoublePtr = sane_type('DOUBLE  ', 8)
+            self.CompPtr = sane_type('COMP    ', 8)
+            self.ExtPtr = sane_type('EXTENDED', 10)
+
         def InitStdNames() -> None:
             """Enter standard type names, ``TRUE``/``FALSE``/``MAXINT``, and ``INPUT``/``OUTPUT`` into scope level 0."""
             lpn = N(NodeKind.IDENTNODE)
@@ -349,6 +373,16 @@ class InitMixin:
             lpn.Class = NameClass.TYPES
             lpn.Node = NodeKind.IDENTNODE
             self.EnterId(lpn)
+
+            if self.build39:
+                for t in (self.DoublePtr, self.CompPtr, self.ExtPtr):
+                    lpn = N(NodeKind.IDENTNODE)
+                    lpn.Name = t.SANEKind
+                    lpn.IdType = t
+                    lpn.Next = None
+                    lpn.Class = NameClass.TYPES
+                    lpn.Node = NodeKind.IDENTNODE
+                    self.EnterId(lpn)
 
             lpn = N(NodeKind.IDENTNODE)
             lpn.Name = 'CHAR    '

@@ -2295,7 +2295,7 @@ class DeclMixin:
                                 self.Error(117)
                         pf_lpN.IdType = FuncType
                         if pf_lpN.IdType is not None:
-                            if pf_lpN.IdType.Form > TypeForms.POINTERS:
+                            if pf_lpN.IdType.Form > TypeForms.POINTERS and pf_lpN.IdType.SANEKind is None:
                                 self.Error(118)
                                 pf_lpN.IdType = None
                         self.Scan()
@@ -2466,7 +2466,11 @@ class DeclMixin:
                     ret_pN.Next = None
                     ret_pN.Node = NodeKind.IDENTNODE
                     ret_pN.Class = NameClass.VARS
-                    ret_pN.Vkind = AccessKind.DRCT
+                    # a SANE type result (3.9): the caller passes its address
+                    if FpN.IdType is not None and FpN.IdType.SANEKind is not None:
+                        ret_pN.Vkind = AccessKind.INDRCT
+                    else:
+                        ret_pN.Vkind = AccessKind.DRCT
                     ret_pN.IsSELF = False
                     ret_pN.UNIVflag = False
                     ret_pN.Vlev = self.Level

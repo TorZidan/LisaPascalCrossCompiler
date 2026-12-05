@@ -323,6 +323,10 @@ class DumpMixin:
                     else:
                         lOffset = fVarb.ParmBytes
                         lLev = fVarb.PFlev + 1
+                        if fVarb.Class == NameClass.FUNC and fVarb.IdType is not None \
+                                and fVarb.IdType.SANEKind is not None:
+                            # a SANE type result (3.9): the caller passed its address
+                            Lout(12)  # UPARROW
                     if lLev == 1:
                         Op = 1  # GLOBAL
                     elif lLev == self.Level:

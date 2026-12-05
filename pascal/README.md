@@ -22,7 +22,8 @@ pascal/lpc.py MYPROG
 # Compile for Workshop 1.0 / 2.0:
 pascal/lpc.py --2.0 MYPROG
 
-# Compile for Workshop 3.9 (not implemented yet: compiles as 3.0 does; see builds.py):
+# Compile for Workshop 3.9, in part: the SANE types extended, double and comp, without
+# arithmetic on them and without the ** operator, which are rarely used (see builds.py):
 pascal/lpc.py --3.9 MYPROG
 
 # Compile and link with ../linker/lisalinker.py:

@@ -341,12 +341,15 @@ class WithEntry:
 class FCAllEntry:
     """Nested function-call state storing result byte size, saved-register mask, and stack flag."""
 
-    __slots__ = ('Size', 'RegMask', 'OnStack')
+    __slots__ = ('Size', 'RegMask', 'OnStack', 'ResultTemp')
 
     def __init__(self) -> None:
         self.Size: int = 0
         self.RegMask: int = 0
         self.OnStack: bool = False
+        # a SANE type result (3.9 build): the temporary whose address the
+        # caller passes, else None
+        self.ResultTemp: 'CAttr | None' = None
 
 
 class Opcodes:

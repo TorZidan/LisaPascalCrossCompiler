@@ -2,9 +2,17 @@
 
     2.0   the Workshop 1.0 / 2.0 compiler
     3.0   the Workshop 3.0 compiler (the default)
-    3.9   the Workshop 3.9 compiler.  Not implemented yet: it compiles as 3.0
-          does; its features (the SANE types extended, double and comp, the
-          ** operator, ...) are to be added under it.
+    3.9   the Workshop 3.9 compiler, in part: the 3.0 compiler with the SANE
+          types double, comp and extended (8, 8 and 10 bytes) for
+          declarations, assignment, parameters and function results (the
+          caller passes the address of the result, as the SANE library
+          expects).  Not implemented, because they are rarely used:
+          arithmetic, comparisons, conversions and Read/Write of the SANE
+          types (of Apple's ~25 Macintosh examples on the 5/85 Workshop
+          Supplement disks, only SoundLab uses them), the ** operator (only
+          Event Tutor uses it), and the 3.9 code generator's changes (which
+          Apple's 3.9 compiler binary would have to be decompiled for: no
+          source of it is public).
 
 The build is chosen by a leading --2.0, --3.0 or --3.9 argument of
 pascal.py, code.py and lpc.py, else by $BUILD (2.0, 3.0 or 3.9), else 3.0.

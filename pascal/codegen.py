@@ -3945,7 +3945,13 @@ class CodeGenerator(DisasmMixin, CodeGeneratorBase):
         def fct_end() -> None:
             """Pop or mark the function return value and restore caller-saved registers at the end of a call."""
             info = self.FCAllInfo[self.FCAllLevel]
-            if info.OnStack:
+            if info.ResultTemp is not None:
+                # a SANE type result: the function left the address of the
+                # result on the stack; the result is in the temporary
+                self.Gen(i16(0x588F))  # ADDQ.L #4,SP
+                self.gCAttr.set_from(info.ResultTemp)
+                info.ResultTemp = None
+            elif info.OnStack:
                 if info.RegMask == 0:
                     self.gCAttr.cKind = CAttrKind.STCK
                 else:
@@ -4011,7 +4017,16 @@ class CodeGenerator(DisasmMixin, CodeGeneratorBase):
                 info.Size = pmod(n, 16)
                 info.RegMask = self.SaveRegs()
                 info.OnStack = True
-                if 0 < n < 16:
+                info.ResultTemp = None
+                if n in (8, 10):
+                    # a SANE type result (double, comp: 8 bytes; extended:
+                    # 10), as the SANE library returns them: the caller
+                    # pushes the address of a temporary for the result,
+                    # which the function leaves on the stack
+                    info.ResultTemp = CAttr()
+                    self.GetTemp(info.ResultTemp, n)
+                    self.PushAddress(info.ResultTemp.copy())
+                elif 0 < n < 16:
                     if n <= 2:
                         self.Gen(i16(0x4267))  # CLR.W -(SP)
                     else:
