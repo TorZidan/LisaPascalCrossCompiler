@@ -6,7 +6,7 @@ The Pascal interface to SANE, the Standard Apple Numerics Environment (version o
 
 - **Interface file**: `libs/workshop3.9/OBJ/SANELIB.obj` (unit `SANE`: interface text only, no code)
 - **Code file**: `libs/workshop3.9/OBJ/SANELIBASM.obj` (30 assembly modules, 74 entry points, about 3 KB of code)
-- **Interface source**: not kept here: the interface is the text embedded in `OBJ/SANELIB.obj`, and its source is in `for-macintosh/lib/intrfc/SANELib.text`
+- **Interface source**: not kept: the interface is the text embedded in `OBJ/SANELIB.obj`, which this page documents
 - **Contents**: 1 unit, 52 procedures/functions, plus 22 Pascal runtime entry points
 
 > [!IMPORTANT]

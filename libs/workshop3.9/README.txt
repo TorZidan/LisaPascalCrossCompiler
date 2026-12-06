@@ -5,9 +5,8 @@ develop Macintosh applications on the Lisa.  Use it with:
 per-library *.md files in this folder for full unit and routine signatures,
 and for what changed from Workshop 3.0.
 
-From a dump of lisaem-profile-5MB-FreshInstallOf-Workshop3.9.image (a LisaEm
-ProFile image of a fresh Workshop 3.9 install), copied unchanged (only the
-extension is written in lowercase, .obj):
+From a dump of a LisaEm ProFile disk image of a fresh Workshop 3.9 install,
+copied unchanged (only the extension is written in lowercase, .obj):
   INTRINSIC.LIB   (the dump's Intrinsic.Lib)
   ObjIOLib.obj  iospaslib.obj  Sys1Lib.obj  IOSFPLIB.obj  Sys2Lib.obj
   PRLib.obj  SUlib.obj
@@ -16,8 +15,7 @@ extension is written in lowercase, .obj):
   OBJ/SANELIB.obj  OBJ/SANELIBASM.obj
                   (the dump's OBJ/SANELIB.OBJ and OBJ/SANELIBASM.OBJ)
 Not kept: the dump's INTRFC/SANELIB.TEXT, the interface source of the SANE
-unit (its interface is embedded in OBJ/SANELIB.obj, and the same file is
-for-macintosh/lib/intrfc/SANELib.text).
+unit (its interface is embedded in OBJ/SANELIB.obj; SANELIB.md documents it).
 Not found in the dump: *IUPASLIB.OBJ, LCORBGLIB.OBJ, QPLIB.OBJ, TKLIB.OBJ,
 TK2LIB.OBJ.  INTRINSIC.LIB still lists their units; for those, use
 libs/workshop3.0.
@@ -45,7 +43,7 @@ unit files: they are not in INTRINSIC.LIB, and a program names them with
 the current directory.
 
 SYSTEM.UNPACK: the pack table for packed code (a PackTable block, 520 bytes),
-from the boot volume of the same image (the dump's file is 1024 bytes: the
+from the boot volume of the same install (the dump's file is 1024 bytes: the
 same 520 bytes, identical to libs/workshop3.0/SYSTEM.UNPACK, padded to two
 blocks).  Used by linker/lisalinker.py -p and linker/lisapack.py; see
 linker/README.md.
@@ -54,4 +52,4 @@ Removed from the dump, because they are not libraries: the Workshop tools
 (PASCAL, CODE, LINKER, ASSEMBLER, EDITOR, RMAKER, MACCOM, Transfer,
 IUManager, PortConfig, SHELL.WORKSHOP), the Lisa OS and its drivers
 (system.*), printer drivers, fonts, error-message files, MAC.BOOT, help and
-menu text files, and the {T11} desktop tool.  They are still in the image.
+menu text files, and the {T11} desktop tool.

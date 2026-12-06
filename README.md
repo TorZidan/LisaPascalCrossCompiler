@@ -9,13 +9,15 @@ identical, byte for byte, to those written by the Lisa Workshop.
 
 ## Proposed software development process for Lisa Office System apps using the **[LisaEm](https://github.com/arcanebyte/lisaem)** emulator
 
-You don't need the Workshop development environment any more, and you don't need to restart your LisaEm emulator. Here is how:
+You don't need the Workshop development environment any more, and you no-longer need to restart your LisaEm emulator to test your code. Here is how:
 
 1. Write the code on your PC, using your favorite editor.
 1. Use a shell script to compile, link and install the app on a floppy disk image, e.g. [like this](https://github.com/TorZidan/LisaSerialFtp/blob/main/src/client/make.sh).
 1. Run Lisa Office System in LisaEm on your PC (there is no need to restart the emulator).
 1. Mount the floppy disk image in LisaEm and run your app from there by double-clicking on its icon (there is no need to drag/drop it to the ProFile). Test. Once finished, eject the floppy disk image (from the LOS menu "Housekeeping -> Eject micro diskette"). This ensures that LOS will properly exit the app, so that you can start fresh at the next iteration.
 1. Go to step 1, rinse and repeat, until you have a working app.
+
+  Note: avoid overwriting the floppy disk image file (from your build script) while it is "mounted" in LisaEm, as its file system may get corrupted. Make sure the floppy disk is ejected in LisaEm before writing to the disk image file.
 
 ## Compiling and Linking
 
@@ -323,6 +325,7 @@ reference `.obj` comparisons:
 | `icon-tool/` | `png2lisaicon.py`: converts a 48x32 PNG into a Lisa Office System `{T<id>}ICON` desktop icon file |
 | [`file-system-tools/`](file-system-tools/README.md) | `LisaFileSystemTool.py` and `LisaFileSystemToolPerFile.py`: read and write files on Lisa DC42 and ProFile disk images |
 | `libs/workshop3.0/`, `libs/workshop2.0/`, `libs/workshop1.0/` | Workshop 3.0, 2.0, and 1.0 boot-volume libraries (`INTRINSIC.LIB`, intrinsic `.obj` libraries, `SYSCALL.obj`, `PASLIBCALL.obj`, `SYSTEM.UNPACK`, and API reference `.md` docs) |
+| [`for-macintosh/`](for-macintosh/README.md) | Tools to build early Macintosh applications: `macbuild.py`, `maclink.py`, `rmaker.py`, `maccom.py`, `mfs.py`, and the Macintosh libraries |
 | `tools/objdump.py` | Dumps the blocks of a Lisa `.OBJ` file |
 | `tools/cmplinked.py` | Finds each procedure of a compiled `.OBJ` in a Lisa-linked program |
 | `docs/` | Apple Lisa manuals used as references |
@@ -354,15 +357,47 @@ live in `pascal/lisalib.py` and match the Lisa interfaces (see
 
 ## Known limitations
 
-* **Disassembler not compared with a Lisa listing:** `pascal/gen_disasm.py` is
+* **The Disassembler output has not been compared with a Lisa listing:** `pascal/gen_disasm.py` is
   checked against the instruction table, all 65,536 first words, and the test
   programs' listings, but not against a `$ASM+` listing produced on a Lisa.
 * **`$D` symbol dump:** the front end's `$D` debug-symbol dump prints integer
   IDs standing in for Lisa heap pointers, so those pointer numbers differ from
   a dump made on a Lisa.
 * **`MemAvail`** always reports 32,767 words.
-* **Compile-time `$IFC` variables in certain unit interfaces:** an intrinsic
-  unit whose embedded `INTERFACE` uses a compile-time `$IFC` variable without a
-  prior `$SETC` (such as `ObjIOLib`'s `isIntrin`, or Workshop 1.0/2.0
-  `StdUnit`'s `ForOS` unless `{$SETC ForOS := TRUE}` is set) gives error 261,
-  just as on the Lisa.
+
+## Building Macintosh applications
+
+This project's target is building Lisa applications on a modern PC, but it evolved and
+now it supports building Macintosh applications in Pascal and assembly, "the Apple way".
+
+In 1984-1985 Apple developers used the Lisa Workshop (version 3.0 and later 3.9) to develop and build early
+Macintosh applications in Pascal and assembly using the the *Macintosh Software Supplement*.
+[`for-macintosh/`](for-macintosh/README.md)
+does the same on a modern host: compile with `{$M+}`, link with the Macintosh
+libraries into `CODE` resources and a jump table, build the other resources from
+an RMaker file, and write the application to a Macintosh (MFS) 400K disk
+image. One command, `macbuild.py`, runs all the steps. Built from the sources of
+Apple's own examples, the applications match Apple's builds: all resources but
+the compiled code are identical, and several applications are identical byte for
+byte. See that folder's README for details and limitations.
+
+
+## Other relevant projects
+
+Note: no code has been used in this project from the sources below. 
+
+[**Lisa Office System Software version 3.1 Source code**](https://info.computerhistory.org/apple-lisa-code) (open-sourced by Apple in 2023) can be downloaded from the CHM (the Computer History Museum).
+
+[**Lisa Pascal**](https://github.com/rochus-keller/LisaPascal) is a parser and code navigator for the Lisa Pascal dialect and associated assembler.
+
+[**lisa-c**](https://github.com/pappadf/lisa-c) : C cross-compiler for the Apple Lisa Office System.
+
+## Disclaimer
+
+I used AI extensively in this project, to write most of the code and parts of this doc.
+
+## License
+
+Published under the GNU General Public License v3.0.
+
+No Apple copyright files are present in this repository.

@@ -12,3 +12,10 @@ tests/**/err.log.text
 # How I run LisaEm in this folder: ~/github/lisaem-fork3/bin/lisaem  -c ./lisaem.conf  -p
 lisaem.conf
 tests/LOSandWorkshop3.0_WithCompiledLisaSources_DO_NOT_COMMIT.image
+
+# Apple-copyrighted Macintosh assembler include files needed by for-macintosh/tests/run_mac_tests.py
+# extracts them from the Workshop Supplement 2 disk image into here
+for-macintosh/lib/TLAsm/
+
+# Apple-copyrighted Macintosh Workshop Supplement disk images for for-macintosh/tests/run_mac_tests.py
+for-macintosh/tests/workshop3.09_supplement_DO_NOT_COMMIT/

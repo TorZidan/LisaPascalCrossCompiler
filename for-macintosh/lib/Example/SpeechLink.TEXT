@@ -1,0 +1,10 @@
+obj/QuickDraw
+obj/ToolTraps
+obj/OSTraps
+obj/PackTraps
+obj/PasLib
+obj/PasLibAsm
+obj/PasInit
+obj/RTLib
+obj/SpeechIntf
+obj/SpeechAsm

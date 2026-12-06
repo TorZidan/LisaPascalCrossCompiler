@@ -129,14 +129,41 @@ def find_ci(path: str) -> str | None:
 
 def source_file(name: str) -> str | None:
     """the host file of a Lisa file name (.TEXT is added unless given; a
-    volume prefix such as -WORK- is dropped)"""
+    volume prefix such as -WORK- is dropped), in the current directory or,
+    if $LISA_BOOT is set, in that boot folder (as the compiler looks up
+    {$U} files): e.g. the Macintosh equates TLAsm/SysEqu.Text in
+    for-macintosh/lib"""
     n = re.sub(r'^-[^-]*-', '', name.strip())
     cands = [n] if n.upper().endswith('.TEXT') else [n + '.TEXT', n]
-    for c in cands:
-        p = find_ci(c)
-        if p and os.path.isfile(p):
-            return p
+    dirs = ['']
+    if os.environ.get('LISA_BOOT') and not os.path.isabs(n):
+        dirs.append(os.environ['LISA_BOOT'])
+    for d in dirs:
+        for c in cands:
+            p = find_ci(os.path.join(d, c) if d else c)
+            if p and os.path.isfile(p):
+                return p
     return None
+
+
+def missing_include_hint(name: str) -> str:
+    """for an .INCLUDE of Apple's Macintosh equates (TLAsm/...), which this
+    project doesn't ship (they are Apple-copyrighted), where to get them"""
+    n = re.sub(r'^-[^-]*-', '', name.strip())
+    if not re.match(r'(?i)TLAsm[/:]', n):
+        return ''
+    boot = os.environ.get('LISA_BOOT')
+    dest = os.path.join(boot, 'TLAsm') if boot else 'TLAsm (in the current folder)'
+    tool = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        'file-system-tools', 'LisaFileSystemTool.py')
+    return ('.\n  The TLAsm assembler include files (Apple-copyrighted Macintosh '
+            'equates and trap macros, such as SysEqu, SysTraps, ToolEqu, ToolTraps '
+            'and QuickEqu) are not part of this project.  They are in the folder '
+            'TLAsm of the Lisa Workshop 3.9 Macintosh supplement floppy disk '
+            '"Workshop Supplement 2" (5/85), whose image is usually named '
+            '5-85_Workshop_Supplement_2.dc42.  Extract them with:\n'
+            '    python3 %s dump 5-85_Workshop_Supplement_2.dc42 /tmp/ws2\n'
+            '  then copy the folder /tmp/ws2/TLAsm to %s and rerun.' % (tool, dest))
 
 
 # ---------------------------------------------------------------- values
@@ -897,7 +924,8 @@ class Assembler:
         elif d == 'INCLUDE':
             p = source_file(operand)
             if p is None:
-                raise AsmError('cannot open include file %s' % operand)
+                raise AsmError('cannot open include file %s%s'
+                               % (operand, missing_include_hint(operand)))
             self.read(p)
         elif d == 'END':
             self.ended = True

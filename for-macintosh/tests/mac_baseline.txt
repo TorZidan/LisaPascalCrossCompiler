@@ -1,0 +1,278 @@
+Samp         CODE 0: identical
+Samp         CODE 1: differs (986/986 bytes, 4 differ)
+Samp         CODE 2: only in Apple's
+Samp         CODE 3: only in Apple's
+Samp         CODE 4: only in Apple's
+Samp         MENU 128: identical
+Samp         MENU 129: identical
+Samp         MENU 130: identical
+Samp         SAMP 0: identical
+Samp         WIND 128: identical
+Samp         file: same size (2048 bytes)
+Window       CODE 0: identical
+Window       CODE 1: differs (1386/1386 bytes, 2 differ)
+Window       BNDL 128: identical
+Window       FREF 128: identical
+Window       ICN# 128: identical
+Window       JEF1 0: identical
+Window       MENU 256: identical
+Window       MENU 257: identical
+Window       MENU 258: identical
+Window       WIND 256: identical
+Window       file: same size (3072 bytes)
+Menu         CODE 0: identical
+Menu         CODE 1: differs (3148/3148 bytes, 5 differ)
+Menu         BNDL 128: identical
+Menu         FREF 128: identical
+Menu         ICN# 128: identical
+Menu         ICON 257: identical
+Menu         ICON 258: identical
+Menu         ICON 259: identical
+Menu         ICON 260: identical
+Menu         JEF2 0: identical
+Menu         MENU 256: identical
+Menu         MENU 257: identical
+Menu         MENU 258: identical
+Menu         MENU 260: identical
+Menu         MENU 261: identical
+Menu         MENU 262: identical
+Menu         file: same size (5632 bytes)
+Modeless     CODE 0: identical
+Modeless     CODE 1: differs (1930/1930 bytes, 1 differ)
+Modeless     BNDL 128: identical
+Modeless     DITL 256: identical
+Modeless     DITL 257: identical
+Modeless     DLOG 256: identical
+Modeless     DLOG 257: identical
+Modeless     FREF 128: identical
+Modeless     ICN# 128: identical
+Modeless     JEF3 0: identical
+Modeless     MENU 256: identical
+Modeless     MENU 257: identical
+Modeless     MENU 258: identical
+Modeless     MENU 259: identical
+Modeless     WIND 256: identical
+Modeless     file: same size (4096 bytes)
+Modal1       CODE 0: identical
+Modal1       CODE 1: differs (1700/1700 bytes, 2 differ)
+Modal1       BNDL 128: identical
+Modal1       DITL 256: identical
+Modal1       DLOG 256: identical
+Modal1       FREF 128: identical
+Modal1       ICN# 128: identical
+Modal1       JEF4 0: identical
+Modal1       MENU 256: identical
+Modal1       MENU 257: identical
+Modal1       MENU 258: identical
+Modal1       MENU 259: identical
+Modal1       WIND 256: identical
+Modal1       file: same size (3584 bytes)
+SFSample     CODE 0: identical
+SFSample     CODE 1: differs (2438/2438 bytes, 7 differ)
+SFSample     BNDL 128: identical
+SFSample     CNTL 256: identical
+SFSample     DITL 256: identical
+SFSample     DLOG 256: identical
+SFSample     FREF 128: identical
+SFSample     ICN# 128: identical
+SFSample     ICON 256: identical
+SFSample     JEF5 0: identical
+SFSample     MENU 256: identical
+SFSample     MENU 257: identical
+SFSample     MENU 258: identical
+SFSample     MENU 259: identical
+SFSample     WIND 256: identical
+SFSample     file: same size (4608 bytes)
+TextEdit     CODE 0: identical
+TextEdit     CODE 1: differs (1756/1756 bytes, 2 differ)
+TextEdit     BNDL 128: identical
+TextEdit     FREF 128: identical
+TextEdit     ICN# 128: identical
+TextEdit     JEF6 0: identical
+TextEdit     MENU 256: identical
+TextEdit     MENU 257: identical
+TextEdit     MENU 258: identical
+TextEdit     WIND 256: identical
+TextEdit     file: same size (3584 bytes)
+Control      CODE 0: identical
+Control      CODE 1: differs (2212/2212 bytes, 3 differ)
+Control      BNDL 128: identical
+Control      CNTL 256: identical
+Control      CNTL 257: identical
+Control      FREF 128: identical
+Control      ICN# 128: identical
+Control      JEF7 0: identical
+Control      MENU 256: identical
+Control      MENU 257: identical
+Control      MENU 258: identical
+Control      WIND 256: identical
+Control      file: same size (4096 bytes)
+DebugWindow  CODE 0: identical
+DebugWindow  CODE 1: differs (4442/4442 bytes, 3 differ)
+DebugWindow  CODE 2: identical
+DebugWindow  CODE 3: identical
+DebugWindow  BNDL 128: identical
+DebugWindow  DITL 256: identical
+DebugWindow  DLOG 256: identical
+DebugWindow  FREF 128: identical
+DebugWindow  ICN# 128: identical
+DebugWindow  JEF8 0: identical
+DebugWindow  MENU 256: identical
+DebugWindow  MENU 257: identical
+DebugWindow  MENU 258: identical
+DebugWindow  MENU 259: identical
+DebugWindow  MENU 260: identical
+DebugWindow  WIND 256: identical
+DebugWindow  file: same size (9728 bytes)
+Print        CODE 0: identical
+Print        CODE 1: differs (9272/9272 bytes, 55 differ)
+Print        BNDL 128: identical
+Print        DITL 256: identical
+Print        DLOG 257: identical
+Print        FREF 128: identical
+Print        ICN# 128: identical
+Print        JEF9 0: identical
+Print        MENU 256: identical
+Print        MENU 257: identical
+Print        MENU 258: identical
+Print        MENU 259: identical
+Print        MENU 260: identical
+Print        MENU 261: identical
+Print        MENU 262: identical
+Print        STR  256: identical
+Print        WIND 257: identical
+Print        file: same size (11776 bytes)
+Modal2       CODE 0: differs (24/24 bytes, 1 differ)
+Modal2       CODE 1: differs (2694/2702 bytes, 1149 differ)
+Modal2       CODE 2: only in Apple's
+Modal2       CODE 3: only in Apple's
+Modal2       CODE 4: only in Apple's
+Modal2       ALRT 256: identical
+Modal2       ALRT 257: identical
+Modal2       ALRT 258: identical
+Modal2       BNDL 128: identical
+Modal2       DITL 256: identical
+Modal2       DITL 257: identical
+Modal2       DITL 258: identical
+Modal2       DITL 259: identical
+Modal2       DITL 260: identical
+Modal2       DLOG 257: identical
+Modal2       FREF 128: identical
+Modal2       ICN# 128: identical
+Modal2       ICON 256: identical
+Modal2       JE10 0: identical
+Modal2       MENU 256: identical
+Modal2       MENU 257: identical
+Modal2       MENU 258: identical
+Modal2       MENU 259: identical
+Modal2       WIND 256: identical
+Modal2       file: same size (5120 bytes)
+Grow         CODE 0: identical
+Grow         CODE 1: differs (2404/2404 bytes, 14 differ)
+Grow         CNTL 256: identical
+Grow         CNTL 257: identical
+Grow         GROW 0: identical
+Grow         MENU 1: identical
+Grow         MENU 256: identical
+Grow         MENU 257: identical
+Grow         WIND 256: identical
+Grow         file: same size (3584 bytes)
+Modal        CODE 0: identical
+Modal        CODE 1: identical
+Modal        DITL 1000: identical
+Modal        DLOG 1000: identical
+Modal        ICON 1000: identical
+Modal        file: same size (3584 bytes)
+PicScrap     CODE 0: identical
+PicScrap     CODE 1: identical
+PicScrap     WIND 256: identical
+PicScrap     file: same size (1536 bytes)
+QDSample     CODE 0: identical
+QDSample     CODE 1: differs (6630/6630 bytes, 12 differ)
+QDSample     CNTL 256: identical
+QDSample     CNTL 257: identical
+QDSample     MENU 1: identical
+QDSample     MENU 256: identical
+QDSample     WIND 256: identical
+QDSample     file: same size (7680 bytes)
+Scroll       CODE 0: identical
+Scroll       CODE 1: differs (1846/1846 bytes, 3 differ)
+Scroll       CNTL 256: identical
+Scroll       CNTL 257: identical
+Scroll       MENU 1: identical
+Scroll       MENU 2: identical
+Scroll       SCRL 256: identical
+Scroll       STR  256: identical
+Scroll       WIND 256: identical
+Scroll       file: same size (3072 bytes)
+ShowPaint    CODE 0: identical
+ShowPaint    CODE 1: identical
+ShowPaint    file: same size (1536 bytes)
+SineGrid     CODE 0: identical
+SineGrid     CODE 1: differs (2776/2720 bytes, 167 differ)
+SineGrid     file: same size (3584 bytes)
+Boxes        CODE 0: identical
+Boxes        CODE 1: differs (3650/3594 bytes, 176 differ)
+Boxes        file: same size (4608 bytes)
+File         CODE 0: identical
+File         CODE 1: differs (3594/3594 bytes, 12 differ)
+File         CODE 2: differs (1664/1664 bytes, 14 differ)
+File         CODE 3: differs (1296/1296 bytes, 10 differ)
+File         CODE 4: differs (1126/1126 bytes, 5 differ)
+File         CODE 5: identical
+File         CODE 6: differs (1230/1230 bytes, 1 differ)
+File         CODE 7: identical
+File         CODE 8: differs (1464/1464 bytes, 8 differ)
+File         CODE 9: identical
+File         CODE 10: identical
+File         ALRT 256: identical
+File         ALRT 257: identical
+File         ALRT 258: identical
+File         ALRT 259: identical
+File         BNDL 128: identical
+File         CARY 0: identical
+File         CNTL 256: identical
+File         DITL 256: identical
+File         DITL 257: identical
+File         DITL 258: identical
+File         DITL 259: identical
+File         DITL 260: identical
+File         DLOG 257: identical
+File         FREF 128: identical
+File         FREF 129: identical
+File         ICN# 128: identical
+File         ICN# 129: identical
+File         MENU 1: identical
+File         MENU 2: identical
+File         MENU 3: identical
+File         MENU 100: identical
+File         STR# 256: identical
+File         STR# 257: identical
+File         WIND 256: identical
+File         WIND 257: identical
+File         WIND 258: identical
+File         file: same size (16896 bytes)
+Skel         CODE 0: identical
+Skel         CODE 1: identical
+Skel         CODE 2: identical
+Skel         CODE 3: identical
+Skel         BNDL 128: identical
+Skel         DITL 257: identical
+Skel         DLOG 257: identical
+Skel         FREF 128: identical
+Skel         FREF 129: identical
+Skel         ICN# 128: identical
+Skel         ICN# 129: identical
+Skel         MENU 1: identical
+Skel         MENU 2: identical
+Skel         SKEL 0: identical
+Skel         STR  1: identical
+Skel         STR  2: identical
+Skel         STR  3: identical
+Skel         STR  4: identical
+Skel         WIND 260: identical
+Skel         file: same size (4096 bytes)
+SoundLab     not built: Compile failed (*** Error 144 *** Type conflict of operands.)
+Event Tutor  not built: Compile failed (*** Error  27 *** Error in factor.)
+ADeskAcc     DRVR 25: identical
+MFS          Mac Build Disk rewritten: files identical

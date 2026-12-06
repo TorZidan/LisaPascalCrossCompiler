@@ -1,0 +1,16 @@
+obj/QuickDraw
+obj/ToolTraps
+obj/OSTraps
+obj/PackTraps
+obj/PasLib
+obj/PasLibAsm
+obj/PasInit
+obj/RTLib
+obj/Graf3D
+obj/Graf3DAsm
+obj/FixAsm
+obj/PrLink
+obj/SaneLibAsm
+obj/SpeechIntf
+obj/SpeechAsm
+obj/WritelnWindow
