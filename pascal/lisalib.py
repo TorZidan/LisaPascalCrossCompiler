@@ -595,13 +595,27 @@ _VAR_SIZE_OF = {
 
 # ---- LisaRuntime (combines LisaIO, StdUnit, IOPrimitives, ProgComm, ObjIO, IUMan, ObjInter, Dates, Times) ----
 
+def is_host_text(data: bytes) -> bool:
+    """True if a .TEXT file's bytes are a host text file, to be converted with
+    convert_to_lisa_text, rather than a Lisa .TEXT image (1 KB pages, padded
+    with NULs: every page ends with at least one NUL).  A host text file has
+    LF line ends (Unix, or CR LF), or only CR line ends (Macintosh, as the
+    files of a Macintosh disk); it has no NULs."""
+    return b'\n' in data or b'\0' not in data
+
+
 def convert_to_lisa_text(src: bytes) -> bytes:
-    """Convert a Unix LF text file into a 1 KB-paged Lisa .TEXT image.
+    """Convert a host text file into a 1 KB-paged Lisa .TEXT image.
+
+    Lines end with LF (Unix; a CR before it is dropped, so CR LF works too) or,
+    in a file without LF, with CR (Macintosh).
 
     Emits a 1024-byte NUL header page followed by 1024-byte NUL-padded text pages
     containing whole CR-terminated lines with 8-column tabs expanded and leading
     spaces compressed as DLE (0x10) plus (32 + count).
     """
+    if b'\n' not in src:
+        src = src.replace(b'\r', b'\n')  # Macintosh line ends
     out = bytearray(1024)  # 1024-byte header page of NULs
     page = bytearray()
     i = 0
@@ -836,7 +850,7 @@ class LisaRuntime:
             try:
                 with open(h, 'rb') as fp:
                     data = fp.read()
-                if b'\n' in data:
+                if is_host_text(data):
                     f.is_image = True
                     f.image = convert_to_lisa_text(data)
             except OSError:

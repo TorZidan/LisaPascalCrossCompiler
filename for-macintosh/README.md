@@ -45,20 +45,19 @@ This builds Apple's sample application *Samp*. Its source, `Example/Samp.TEXT`
 (Pascal) and `Example/SampR.TEXT` (RMaker resource definitions), is on the
 supplement's *Examples 2* disk, `5-85_Examples_2.dc42` (see
 [above](#the-supplements-disk-images)). That is a Macintosh (MFS) disk, so extract the files
-with `mfs.py dump`. It names them as on the disk (`EXAMPLE:SAMP.TEXT`), with
-Macintosh line endings (CR), which the compiler doesn't read: convert them to
-LF while copying them into your project's `Example` folder:
+with `mfs.py dump`. It names them as on the disk (`EXAMPLE:SAMP.TEXT`): copy
+them into your project's `Example` folder. They have Macintosh line endings
+(CR), which all the tools read, as well as Unix (LF) and Windows (CR LF) ones:
 
 ```sh
 IMAGES=/path/to/for-macintosh/tests/workshop3.9_supplement_DO_NOT_COMMIT
 python3 /path/to/for-macintosh/mfs.py dump $IMAGES/5-85_Examples_2.dc42 /tmp/examples2
 mkdir -p my_project/Example
-tr '\r' '\n' < /tmp/examples2/EXAMPLE:SAMP.TEXT  > my_project/Example/SAMP.TEXT
-tr '\r' '\n' < /tmp/examples2/EXAMPLE:SAMPR.TEXT > my_project/Example/SAMPR.TEXT
+cp /tmp/examples2/EXAMPLE:SAMP.TEXT  my_project/Example/SAMP.TEXT
+cp /tmp/examples2/EXAMPLE:SAMPR.TEXT my_project/Example/SAMPR.TEXT
 ```
 
-The other examples are there too (and on *Examples 1*, `5-85_Examples_1.dc42`):
-`python3 mfs.py list $IMAGES/5-85_Examples_2.dc42` lists them. Then build:
+Then build:
 
 ```sh
 cd my_project            # holds Example/SAMP.TEXT and Example/SAMPR.TEXT
