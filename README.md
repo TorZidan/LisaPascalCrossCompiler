@@ -368,12 +368,13 @@ live in `pascal/lisalib.py` and match the Lisa interfaces (see
 ## Building Macintosh applications
 
 This project's target is building Lisa applications on a modern PC, but it evolved and
-now it supports building Macintosh applications in Pascal and assembly, "the Apple way".
+now it supports building Macintosh applications in Pascal and assembly, "the Apple Lisa way".
 
 In 1984-1985 Apple developers used the Lisa Workshop (version 3.0 and later 3.9) to develop and build early
-Macintosh applications in Pascal and assembly using the the *Macintosh Software Supplement*.
-[`for-macintosh/`](for-macintosh/README.md)
-does the same on a modern host: compile with `{$M+}`, link with the Macintosh
+Macintosh applications in Pascal and assembly. You can do the same, using the the *Macintosh Software Supplement* (latest version is 5/85) .
+
+The "toolkit" in folder [`for-macintosh/`](for-macintosh/README.md)
+does the same on a modern PC: compile with `{$M+}`, link with the Macintosh
 libraries into `CODE` resources and a jump table, build the other resources from
 an RMaker file, and write the application to a Macintosh (MFS) 400K disk
 image. One command, `macbuild.py`, runs all the steps. Built from the sources of

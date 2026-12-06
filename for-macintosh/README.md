@@ -1,11 +1,11 @@
 # Macintosh development, the Lisa Workshop way
 
 In 1984-1985 Apple developers used the Lisa Workshop (version 3.0 and later 3.9) to develop and build early
-Macintosh applications in Pascal and assembly, using the the *Macintosh Software Supplement* (latest version is 5/85) .
+Macintosh applications in Pascal and assembly. You can do the same, using the the *Macintosh Software Supplement* (latest version is 5/85) .
 
-Here you can find modern versions of the Macintosh Software Supplement tools that are needed to
+Here you can find a modern version of the *Macintosh Software Supplement* "toolkit" that can
 build Macintosh applications from Lisa Pascal and 68000 assembly
-sources. They reuse this repository's compiler
+sources. These tools reuse this repository's compiler
 (`pascal/`), assembler (`assembler/`) and linker (`linker/`). Like them, they
 are Python 3 tools that use the standard Python library only.
 
@@ -19,14 +19,14 @@ are Python 3 tools that use the standard Python library only.
 | [`mfs.py`](mfs.py) | — | Reads and writes MFS disk images (`.dc42` or raw): `list`, `dump`, `create` |
 | [`rsrcfork.py`](rsrcfork.py) | — | Lists, extracts and compares resource forks |
 
-## The supplement's disk images
+## The supplement's floppy disk images
 
-Apple's example sources, the Macintosh build disk, and the assembler include
-files (`TLAsm`) are on the disks of the 5/85 *Macintosh Software Supplement*.
-They are Apple's copyrighted software, so they are not in this repository.
-Bitsavers has DiskCopy 4.2 images of all of them in one zip file:
+The *Macintosh Software Supplement* floppy disk images are Apple's copyrighted software, so they are not in this repository.
+Bitsavers has disk images of all of them in one zip file:
 [`5-85_Workshop_Supplement.zip`](https://bitsavers.org/bits/Apple/Lisa/workshop_3.0/5-85_Workshop_Supplement.zip).
-Download it with `rsync` or a web browser (bitsavers refuses plain `curl`),
+
+If you want to successfully build the examples below and  run [the tests](#verification), you will need to download and extract that zip file.
+Download it with `rsync` or a web browser (bitsavers refuses plain `curl` commands),
 then extract its disk images into `tests/workshop3.9_supplement_DO_NOT_COMMIT/`,
 where the examples below and [the tests](#verification) look for them (git
 ignores that folder). From this folder:
@@ -72,26 +72,26 @@ Finally it puts the application `Samp` on the startup disk image `Samp.dsk`:
 `System` and `Finder` files from `5-85_Mac_Build_Disk.dc42`, the
 supplement's Macintosh build disk.
 
-The disk image's format follows its name: a name ending in `.dc42` gives a
-DiskCopy 4.2 image, any other name (`.dsk`, `.img`) a raw 400K image. Use a
-raw image for an emulator. Tested in
+The produced floppy disk image format ("raw" va "dc42") is being determined
+from the image filename: a name ending in `.dc42` produces a
+DiskCopy 4.2 image, any other name (`.dsk`, `.img`) produces a raw 400K image. 
+Suggestion: use a raw image in an emulator, as some emulators cannot mount dc42
+disk images in read/write mode. Tested in
 [Mini vMac](https://www.gryphel.com/c/minivmac/start.html): dropped on a freshly
-started Mini vMac, `Samp.dsk` boots, and `Samp` runs from it. Mini vMac treats
-a `.dc42` image as locked: as a second disk next to a running System 1 or
-System 2, `Samp.dc42` mounts and `Samp` runs, but booting from it stops with
-"Please unlock the disk and try again. The desktop file could not be
-created", because a new disk has no `DeskTop` file yet and the Finder can't
-write one.
+started Mini vMac, `Samp.dsk` boots, and `Samp` runs from it.
 
-`-b` only applies when the disk image is new: an existing
-image keeps its own boot blocks and files, and the application is added to
-it. Without `-b`, a new disk holds only the application and doesn't boot;
-mount it in the emulator next to a startup disk. Use `-c SAMP` to set a creator, which
-also sets the bundle bit. Use `-l Example/PrintLink` (or `MaxLink`,
+Use `-b` to generate a bootable floippy disk image. Without `-b`,
+a new disk holds only the application and doesn't boot;
+mount it in the emulator next to a startup disk. 
+
+Use `-c SAMP` to set a creator, which
+also sets the bundle bit. 
+
+Use `-l Example/PrintLink` (or `MaxLink`,
 `WritelnLink`, `Graf3DLink`, `SANELink`, `SpeechLink`) to link with more
 libraries. If `Example/SampAsm.TEXT` exists, it is assembled and linked in.
 
-The same steps, one at a time, as in Apple's `Example/Exec`:
+Below are the same steps, run one at a time, as in Apple's `Example/Exec`:
 
 ```sh
 export LISA_BOOT=/path/to/for-macintosh/lib      # Obj/..., TLAsm/..., Example/MinLink
@@ -116,7 +116,16 @@ USES {$U Obj/MemTypes } MemTypes, {$U Obj/QuickDraw} QuickDraw,
      {$U Obj/OSIntf   } OSIntf,   {$U Obj/ToolIntf } ToolIntf;
 ```
 
-## `lib/`: the Macintosh libraries
+## Quick intro to Macintosh emulators
+
+You can use e.g MiniVMac, BasiliskII or an online one, like https://infinitemac.org/
+
+I like https://infinitemac.org/ for quick testing, because there is nothing to install: it runs in your browser. How to use it:
+* To run your app from a non-bootable image (built without the `-b`): Boot the emulator, and then do a drag-and-drop of the image file (e.g. `Samp.dsk`) from your File Manager onto the browser window. It will get mounted as the 2nd floppy disk drive. Double-click on the floppy disk icon to open it, and double-click on the app icon to run the app.
+* To run your app from a bootable image (built with the `-b` option): Boot the emulator, and choose e.g. Special->Shutdown menu item. The emulator will restart and you will arrive at the blinking floppy icon. Now do a drag-and-drop of the image file (e.g. `Samp.dsk`) from your File Manager onto the browser window. It will get mounted as the 1st floppy disk drive,
+and the emulator will boot from it. Double-click on the floppy disk icon to open it, and double-click on the app icon to run the app.
+
+## Subfolder `lib/`: the Macintosh libraries
 
 The library files come from the *Macintosh Software Supplement* disks for the
 Lisa Workshop (5/85), copied unchanged. The `.md` pages next to them in
