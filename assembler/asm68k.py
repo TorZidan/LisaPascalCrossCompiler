@@ -146,6 +146,9 @@ def source_file(name: str) -> str | None:
     return None
 
 
+MAC_SUPPLEMENT_ZIP = 'https://bitsavers.org/bits/Apple/Lisa/workshop_3.0/5-85_Workshop_Supplement.zip'
+
+
 def missing_include_hint(name: str) -> str:
     """for an .INCLUDE of Apple's Macintosh equates (TLAsm/...), which this
     project doesn't ship (they are Apple-copyrighted), where to get them"""
@@ -161,9 +164,11 @@ def missing_include_hint(name: str) -> str:
             'and QuickEqu) are not part of this project.  They are in the folder '
             'TLAsm of the Lisa Workshop 3.9 Macintosh supplement floppy disk '
             '"Workshop Supplement 2" (5/85), whose image is usually named '
-            '5-85_Workshop_Supplement_2.dc42.  Extract them with:\n'
+            '5-85_Workshop_Supplement_2.dc42; it is in the zip file of the '
+            'supplement\'s disk images, %s.  Extract them with:\n'
             '    python3 %s dump 5-85_Workshop_Supplement_2.dc42 /tmp/ws2\n'
-            '  then copy the folder /tmp/ws2/TLAsm to %s and rerun.' % (tool, dest))
+            '  then copy the folder /tmp/ws2/TLAsm to %s and rerun.'
+            % (MAC_SUPPLEMENT_ZIP, tool, dest))
 
 
 # ---------------------------------------------------------------- values

@@ -19,18 +19,62 @@ are Python 3 tools that use the standard Python library only.
 | [`mfs.py`](mfs.py) | — | Reads and writes MFS disk images (`.dc42` or raw): `list`, `dump`, `create` |
 | [`rsrcfork.py`](rsrcfork.py) | — | Lists, extracts and compares resource forks |
 
-## Quick start
+## The supplement's disk images
+
+Apple's example sources, the Macintosh build disk, and the assembler include
+files (`TLAsm`) are on the disks of the 5/85 *Macintosh Software Supplement*.
+They are Apple's copyrighted software, so they are not in this repository.
+Bitsavers has DiskCopy 4.2 images of all of them in one zip file:
+[`5-85_Workshop_Supplement.zip`](https://bitsavers.org/bits/Apple/Lisa/workshop_3.0/5-85_Workshop_Supplement.zip).
+Download it with `rsync` or a web browser (bitsavers refuses plain `curl`),
+then extract its disk images into `tests/workshop3.9_supplement_DO_NOT_COMMIT/`,
+where the examples below and [the tests](#verification) look for them (git
+ignores that folder). From this folder:
 
 ```sh
-cd my_project            # holds Example/Samp.TEXT and Example/SampR.TEXT
+rsync -t rsync://bitsavers.org/bitsavers/bits/Apple/Lisa/workshop_3.0/5-85_Workshop_Supplement.zip .
+unzip -j 5-85_Workshop_Supplement.zip '*.dc42' -d tests/workshop3.9_supplement_DO_NOT_COMMIT
+```
+
+(`-j` drops the zip's folder `5-85_Workshop_Supplement/`; the zip also holds
+photos of the disk labels, which aren't needed.)
+
+## Quick start
+
+This builds Apple's sample application *Samp*. Its source, `Example/Samp.TEXT`
+(Pascal) and `Example/SampR.TEXT` (RMaker resource definitions), is on the
+supplement's *Examples 2* disk, `5-85_Examples_2.dc42` (see
+[above](#the-supplements-disk-images)). That is a Macintosh (MFS) disk, so extract the files
+with `mfs.py dump`. It names them as on the disk (`EXAMPLE:SAMP.TEXT`), with
+Macintosh line endings (CR), which the compiler doesn't read: convert them to
+LF while copying them into your project's `Example` folder:
+
+```sh
+IMAGES=/path/to/for-macintosh/tests/workshop3.9_supplement_DO_NOT_COMMIT
+python3 /path/to/for-macintosh/mfs.py dump $IMAGES/5-85_Examples_2.dc42 /tmp/examples2
+mkdir -p my_project/Example
+tr '\r' '\n' < /tmp/examples2/EXAMPLE:SAMP.TEXT  > my_project/Example/SAMP.TEXT
+tr '\r' '\n' < /tmp/examples2/EXAMPLE:SAMPR.TEXT > my_project/Example/SAMPR.TEXT
+```
+
+The other examples are there too (and on *Examples 1*, `5-85_Examples_1.dc42`):
+`python3 mfs.py list $IMAGES/5-85_Examples_2.dc42` lists them. Then build:
+
+```sh
+cd my_project            # holds Example/SAMP.TEXT and Example/SAMPR.TEXT
 python3 /path/to/for-macintosh/macbuild.py -d Samp.dc42 \
-    -b 5-85_Mac_Build_Disk.dc42 Example/Samp
+    -b $IMAGES/5-85_Mac_Build_Disk.dc42 Example/Samp
 ```
 
 This writes `Example/Samp.OBJ` (compiled), `Example/SampL.OBJ` (linked) and
 `Example/Samp.Rsrc` (the application's resource fork, named in `SampR.TEXT`).
 Finally it puts the application `Samp` on the startup disk image `Samp.dc42`,
-which boots in a Macintosh emulator. Use `-c SAMP` to set a creator, which
+which boots in a Macintosh emulator: `-b` copies the boot blocks and the
+`System` and `Finder` files from `5-85_Mac_Build_Disk.dc42`, the
+supplement's Macintosh build disk. `-b` only applies when the disk image is new: an existing
+image keeps its own boot blocks and files, and the application is added to
+it. Without `-b`, a new disk holds only the application and doesn't boot;
+mount it in the emulator next to a startup disk. Use `-c SAMP` to set a creator, which
 also sets the bundle bit. Use `-l Example/PrintLink` (or `MaxLink`,
 `WritelnLink`, `Graf3DLink`, `SANELink`, `SpeechLink`) to link with more
 libraries. If `Example/SampAsm.TEXT` exists, it is assembled and linked in.
@@ -43,8 +87,13 @@ python3 assembler/assembler.py Example/FileAsm '' Example/FileAsm
 python3 pascal/lpc.py '$M+' Example/File
 python3 for-macintosh/maclink.py -o Example/FileL Example/File Example/FileAsm '<Example/PrintLink'
 python3 for-macintosh/rmaker.py Example/FileR
-python3 for-macintosh/maccom.py -c CARY -B Files.dc42 Example/File.Rsrc File
+python3 for-macintosh/maccom.py -c CARY -B -b 5-85_Mac_Build_Disk.dc42 Files.dc42 Example/File.Rsrc File
 ```
+
+Apple's `Exec` had MacCom write the application to the Macintosh disk in the
+Lisa's drive. It never made a startup disk. Here `-b` does that, as in the
+quick start. `maccom.py`'s capital `-B` is a different option: it sets the
+bundle bit, which `macbuild.py` sets by itself when it is given `-c`.
 
 A program uses the Macintosh interfaces through `{$U Obj/...}` and turns off
 the Lisa libraries with `{$U-}`, as Apple's examples do:
@@ -68,7 +117,7 @@ sources are not kept):
 |---|---|---|
 | `lib/obj/` | Interface units and libraries: `MemTypes`, `QuickDraw`, `OSIntf`, `ToolIntf`, `PackIntf`, `MacPrint`, `FixMath`, `Graf3D`, `SpeechIntf`, `ABPasIntf`, `WritelnWindow`, `PasLibIntf`; the trap glue `OSTraps`, `ToolTraps`, `PackTraps`; the run time `PasLib`, `PasLibAsm`, `PasInit`, `RTLib`, `PrLink`, `PrScreen`; the assembly parts `FixAsm`, `Graf3DAsm`, `SpeechAsm`, `ABPasCalls` | Workshop Supplement 1 (`obj/`) |
 | `lib/obj/SANELib.obj`, `SANELibAsm.obj` | SANE for the Macintosh: see [`lib/obj/SANELIB.md`](lib/obj/SANELIB.md) | Workshop 3.9 Update Disk 2 |
-| `lib/TLAsm/` | **Not in the repository** (Apple-copyrighted; ignored by git). Assembler equates and trap macros (`SysEqu`, `SysTraps`, `ToolEqu`, `ToolTraps`, `QuickEqu`, `QuickTraps`, `FSEqu`, `SANEMacs`, ...) for `.INCLUDE TLAsm/...`. To assemble code that includes them, extract them: `python3 ../file-system-tools/LisaFileSystemTool.py dump 5-85_Workshop_Supplement_2.dc42 /tmp/ws2`, then copy `/tmp/ws2/TLAsm` here; the assembler says so when one is missing | Workshop Supplement 2 (a Lisa disk) |
+| `lib/TLAsm/` | **Not in the repository** (Apple-copyrighted; ignored by git). Assembler equates and trap macros (`SysEqu`, `SysTraps`, `ToolEqu`, `ToolTraps`, `QuickEqu`, `QuickTraps`, `FSEqu`, `SANEMacs`, ...) for `.INCLUDE TLAsm/...`. To assemble code that includes them, extract them from the Workshop Supplement 2 disk image (see [The supplement's disk images](#the-supplements-disk-images)): `python3 ../file-system-tools/LisaFileSystemTool.py dump tests/workshop3.9_supplement_DO_NOT_COMMIT/5-85_Workshop_Supplement_2.dc42 /tmp/ws2`, then copy `/tmp/ws2/TLAsm` here; the assembler says so when one is missing (the tests extract them by themselves) | Workshop Supplement 2 (a Lisa disk) |
 | `lib/Example/*Link.TEXT` | Apple's link lists (see [`lib/Example/README.md`](lib/Example/README.md)) (`MinLink`, `MaxLink`, `PrintLink`, `WritelnLink`, `Graf3DLink`, `SANELink`, `SpeechLink`) | Workshop Supplement 3 (`3.9only/example/`) |
 
 `macbuild.py` uses `lib/` as the boot folder unless `$LISA_BOOT` is set. The
@@ -106,9 +155,9 @@ resources:
 [`tests/run_mac_tests.py`](tests/run_mac_tests.py) builds Apple's examples
 from the supplement's *Examples* disks with these tools and compares every
 resource with the applications Apple built from them (*MacStuff 2*). It
-needs the supplement's disk images in `tests/workshop3.09_supplement_DO_NOT_COMMIT/`,
-which are Apple's copyrighted software and are not in the repository.
-Without them the test is skipped. When `lib/TLAsm/` doesn't exist, the test
+needs the supplement's disk images in `tests/workshop3.9_supplement_DO_NOT_COMMIT/`
+(see [The supplement's disk images](#the-supplements-disk-images) for where to
+get them). Without them the test is skipped, and says which images are missing. When `lib/TLAsm/` doesn't exist, the test
 extracts it from `5-85_Workshop_Supplement_2.dc42` for the File example and the
 desk accessory, and deletes it when done. The result is compared with
 [`tests/mac_baseline.txt`](tests/mac_baseline.txt):

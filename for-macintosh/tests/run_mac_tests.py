@@ -5,9 +5,14 @@ with the applications Apple built from them.
 
     run_mac_tests.py [--save] [SUPPLEMENT_DISK_IMAGES_FOLDER]
 
-SUPPLEMENT_DISK_IMAGES_FOLDER (default: workshop3.09_supplement_DO_NOT_COMMIT,
-next to this script) holds the Macintosh disk images of the supplement (not
-in the repository, and ignored by git: they are Apple's copyrighted software):
+SUPPLEMENT_DISK_IMAGES_FOLDER (default: workshop3.9_supplement_DO_NOT_COMMIT,
+next to this script) holds the disk images of the supplement.  They are not
+in the repository (they are Apple's copyrighted software; git ignores that
+folder): download them with a web browser from
+  https://bitsavers.org/bits/Apple/Lisa/workshop_3.0/5-85_Workshop_Supplement.zip
+and extract them into that folder (from for-macintosh/):
+  unzip -j 5-85_Workshop_Supplement.zip '*.dc42' -d tests/workshop3.9_supplement_DO_NOT_COMMIT
+The test uses:
   5-85_Examples_1.dc42, 5-85_Examples_2.dc42   sources and resource files
   5-85_MacStuff_2.dc42                         the example applications
   5-85_MacStuff_4.dc42                         the desk accessory (Uriah)
@@ -101,6 +106,9 @@ def compare(name: str, ours: bytes, ref: bytes) -> list[str]:
     return out
 
 
+# where to get the disk images
+SUPPLEMENT_ZIP = 'https://bitsavers.org/bits/Apple/Lisa/workshop_3.0/5-85_Workshop_Supplement.zip'
+
 # what the test takes from each disk image
 IMAGE_USES = {
     '5-85_Examples_1': 'the example sources and resource files',
@@ -129,7 +137,7 @@ def extract_tlasm(image: str) -> None:
 def main() -> int:
     args = [a for a in sys.argv[1:] if a != '--save']
     save = '--save' in sys.argv[1:]
-    images = args[0] if args else os.path.join(HERE, 'workshop3.09_supplement_DO_NOT_COMMIT')
+    images = args[0] if args else os.path.join(HERE, 'workshop3.9_supplement_DO_NOT_COMMIT')
     need = ['5-85_Examples_1', '5-85_Examples_2', '5-85_MacStuff_2', '5-85_MacStuff_4', '5-85_Mac_Build_Disk']
     have_tlasm = os.path.isdir(TLASM)
     missing = [n + '.dc42' for n in need + ([] if have_tlasm else [TLASM_DISK])]
@@ -142,11 +150,13 @@ def main() -> int:
         for n in missing:
             print('  %-33s %s' % (n, IMAGE_USES[n[:-len('.dc42')]]))
         print('They are DiskCopy 4.2 images of Apple\'s "Macintosh Software Supplement"\n'
-              'for the Lisa Workshop (5/85), usually named as above.  They are Apple\'s\n'
-              'copyrighted software, so they are not in the repository: copy them into\n'
-              '%s (ignored by git),\n'
+              'for the Lisa Workshop (5/85).  They are Apple\'s copyrighted software, so\n'
+              'they are not in the repository.  Download them with a web browser from\n'
+              '    %s\n'
+              'and extract them into the default folder (ignored by git):\n'
+              '    unzip -j 5-85_Workshop_Supplement.zip \'*.dc42\' -d %s\n'
               'or give their folder as an argument: run_mac_tests.py [--save] SUPPLEMENT_DISK_IMAGES_FOLDER'
-              % os.path.join(HERE, 'workshop3.09_supplement_DO_NOT_COMMIT'))
+              % (SUPPLEMENT_ZIP, os.path.join(HERE, 'workshop3.9_supplement_DO_NOT_COMMIT')))
         return 0
     if have_tlasm:
         return build_and_compare(images, need, save)
