@@ -13,7 +13,8 @@ sources, as Apple's Example/Exec does in the Lisa Workshop 3.9:
                  Example/SpeechLink)
   -c CREATOR     the application's creator; sets the bundle bit
   -d DISK        put the application on this Macintosh disk image (added to
-                 it, or a new disk), as MacCom does
+                 it, or a new disk), as MacCom does: DiskCopy 4.2 if the
+                 name ends in .dc42, otherwise raw (use .dsk for an emulator)
   -b BOOTDISK    for a new disk: make it a startup disk with the System and
                  Finder of BOOTDISK
   -n MACNAME     the application's name on the disk (default: the last part

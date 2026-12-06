@@ -61,16 +61,29 @@ Then build:
 
 ```sh
 cd my_project            # holds Example/SAMP.TEXT and Example/SAMPR.TEXT
-python3 /path/to/for-macintosh/macbuild.py -d Samp.dc42 \
+python3 /path/to/for-macintosh/macbuild.py -d Samp.dsk \
     -b $IMAGES/5-85_Mac_Build_Disk.dc42 Example/Samp
 ```
 
 This writes `Example/Samp.OBJ` (compiled), `Example/SampL.OBJ` (linked) and
 `Example/Samp.Rsrc` (the application's resource fork, named in `SampR.TEXT`).
-Finally it puts the application `Samp` on the startup disk image `Samp.dc42`,
-which boots in a Macintosh emulator: `-b` copies the boot blocks and the
+Finally it puts the application `Samp` on the startup disk image `Samp.dsk`:
+`-b` copies the boot blocks and the
 `System` and `Finder` files from `5-85_Mac_Build_Disk.dc42`, the
-supplement's Macintosh build disk. `-b` only applies when the disk image is new: an existing
+supplement's Macintosh build disk.
+
+The disk image's format follows its name: a name ending in `.dc42` gives a
+DiskCopy 4.2 image, any other name (`.dsk`, `.img`) a raw 400K image. Use a
+raw image for an emulator. Tested in
+[Mini vMac](https://www.gryphel.com/c/minivmac/start.html): dropped on a freshly
+started Mini vMac, `Samp.dsk` boots, and `Samp` runs from it. Mini vMac treats
+a `.dc42` image as locked: as a second disk next to a running System 1 or
+System 2, `Samp.dc42` mounts and `Samp` runs, but booting from it stops with
+"Please unlock the disk and try again. The desktop file could not be
+created", because a new disk has no `DeskTop` file yet and the Finder can't
+write one.
+
+`-b` only applies when the disk image is new: an existing
 image keeps its own boot blocks and files, and the application is added to
 it. Without `-b`, a new disk holds only the application and doesn't boot;
 mount it in the emulator next to a startup disk. Use `-c SAMP` to set a creator, which

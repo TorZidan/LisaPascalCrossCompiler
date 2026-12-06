@@ -16,6 +16,10 @@ disk image as an application, as the Lisa Workshop's MacCom does
   -d FILE      also copy a host file (data fork FILE, resource fork
                FILE.rsrc, Finder info FILE.finf, as mfs.py dump writes them)
 
+DISK is a DiskCopy 4.2 image if its name ends in .dc42, otherwise a raw
+409,600-byte image.  Use a raw image (e.g. DISK.dsk) for an emulator: Mini
+vMac opens a .dc42 image locked, and the Finder can't boot from it.
+
 RSRC becomes the resource fork of MACNAME (default: RSRC without its
 extension).  If DISK exists, the file is added to it (replacing a file of
 the same name) and the other files are kept; otherwise a new disk is made.
