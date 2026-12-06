@@ -225,3 +225,11 @@ desk accessory, and deletes it when done. The result is compared with
 * **The 2.0-only tools** of Supplement 2 (`2.0only/Convert`) and the
   Lisa-side utilities of Supplement 3 (`REdit`, `DumpObj`, `XRef`,
   `ShowInterface`, `ProcNames`) aren't reimplemented.
+
+## Further reading
+
+[Macintosh Software Development: Historical Overview](https://macgui.com/news/article.php?t=455)
+
+[Macintosh Software Supplement 1985](https://macgui.com/news/article.php?t=447)
+
+[Developing Macintosh Software with Lisa Workshop Pascal](https://macgui.com/news/article.php?t=477)
