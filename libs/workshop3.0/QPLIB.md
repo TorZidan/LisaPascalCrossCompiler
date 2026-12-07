@@ -24,7 +24,17 @@ pascal/lpc.py --link=IOSPASLIB,SYS1LIB,PRLIB,TKLIB,TK2LIB,QPLIB MYPROG
 A QuickPort application as Apple's `QP/Make` builds it (Workshop 3.0 Disk 9)
 uses Apple's QuickPort units (`QP/UQuickPort`, `QP/UQPortGraph`, ...) and
 links with `TKLIB`, `TK2LIB`, `QPLIB`, those units, `SYS1LIB` and
-`IOSPASLIB`.
+`IOSPASLIB`. Those units are in [`QP/`](QP) here, with
+[`QP/QPPHRASE.TEXT`](QP/QPPHRASE.TEXT), the source of a QuickPort
+application's phrase file (this project's own; compile it with
+`alert/alert.py`):
+
+```sh
+pascal/lpc.py MYPROG
+linker/lisalinker.py -o MYPROGL TKLIB TK2LIB QPLIB QP/UQuickPort QP/UQPortGraph \
+    QP/UQPortVT100 QP/UQPortSoroc SYS1LIB IOSPASLIB MYPROG
+alert/alert.py libs/workshop3.0/QP/QPPHRASE.TEXT '{T556}'   # -> {T556}PHRASE
+```
 
 ## Units in This Library
 

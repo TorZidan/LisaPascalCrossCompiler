@@ -121,9 +121,8 @@ USES {$U Obj/MemTypes } MemTypes, {$U Obj/QuickDraw} QuickDraw,
 You can use e.g MiniVMac, BasiliskII or an online one, like https://infinitemac.org/
 
 I like https://infinitemac.org/ for quick testing, because there is nothing to install: it runs in your browser. How to use it:
-* To run your app from a non-bootable image (built without the `-b`): Boot the emulator, and then do a drag-and-drop of the image file (e.g. `Samp.dsk`) from your File Manager onto the browser window. It will get mounted as the 2nd floppy disk drive. Double-click on the floppy disk icon to open it, and double-click on the app icon to run the app.
-* To run your app from a bootable image (built with the `-b` option): Boot the emulator, and choose e.g. Special->Shutdown menu item. The emulator will restart and you will arrive at the blinking floppy icon. Now do a drag-and-drop of the image file (e.g. `Samp.dsk`) from your File Manager onto the browser window. It will get mounted as the 1st floppy disk drive,
-and the emulator will boot from it. Double-click on the floppy disk icon to open it, and double-click on the app icon to run the app.
+* To run your app from a non-bootable image (built without the `-b`): Boot the e.g. "System 1.0" emulator, and then do a drag-and-drop of the image file (e.g. `Samp.dsk`) from your File Manager onto the browser window. It will get mounted as the 2nd floppy disk drive. Double-click on the floppy disk icon to open it, and double-click on the app icon to run the app.
+* To run your app from a bootable image (built with the `-b` option): Before booting the emulator (e.g. the "System 1.0" one), click on "Embed" in it, then, in the "Disk" dropdown go all the way down and choose "Disk File". An "Open File" menu will appear. Navigate to the disk image file on your PC (e.g. `Samp.dsk`) and select it. Close and run the emulator. It will boot from that disk image. Once booted, double-click on the floppy disk icon to open it, and double-click on the app icon to run the app.
 
 ## Subfolder `lib/`: the Macintosh libraries
 

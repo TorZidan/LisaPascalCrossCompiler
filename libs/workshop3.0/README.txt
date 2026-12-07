@@ -18,6 +18,13 @@ application can't be compiled against or linked with):
   QPLIB.obj       (Disk 9's QPlib.Obj, the QuickPort library: the units
                   UQPGraph, UQPPrint, UStdTerm, UVT100, USoroc; it replaces
                   the dump's code-only copy too)
+  QP/Hardware.obj  QP/UQPortCall.obj  QP/UQPortGraph.obj  QP/UQuickPort.obj
+  QP/UQPortVT100.obj  QP/UQPortSoroc.obj
+                  (Disk 9's QP/*.Obj: QuickPort's plain unit files. A
+                  QuickPort program names them with {$U QP/UQPortGraph} and
+                  so on, and links QP/UQuickPort, QP/UQPortGraph,
+                  QP/UQPortVT100 and QP/UQPortSoroc, as Apple's QP/Make does;
+                  both are looked up here when not in the current directory)
 
 Written for this project (not Apple's file):
   TK/PABC.TEXT    the ToolKit's generic phrases, which a ToolKit
@@ -25,6 +32,11 @@ Written for this project (not Apple's file):
                   (alert/alert.py finds it here). It replaces Apple's
                   LIBTK/PABC.TEXT (Workshop 3.0 Disk 9): same phrase and
                   command numbers, new alert wording; see the file itself.
+  QP/QPPHRASE.TEXT the source of a QuickPort application's phrase file
+                  (alert/alert.py $LISA_BOOT/QP/QPPHRASE.TEXT '{T<number>}').
+                  It replaces Apple's ready-made QP/PHRASE (Disk 9): the same
+                  phrase numbers, menus and command numbers, new alert
+                  wording; see the file itself.
 
 Library files with embedded interface text (usable by USES through
 INTRINSIC.LIB):
