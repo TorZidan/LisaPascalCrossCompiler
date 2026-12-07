@@ -1,0 +1,426 @@
+;   TK/PABC.TEXT -- the generic phrases of a Lisa ToolKit application
+;
+;   WHAT IT IS
+;   Every Lisa ToolKit (Clascal) application has a phrase file, P<name>.TEXT,
+;   compiled by the Alert phrase generator (alert/alert.py) into the tool's
+;   {T<number>}PHRASE file. The ToolKit's code in TKLIB and TK2LIB (units
+;   UABC and UDialog) reads some phrases from it by number: its own alerts
+;   ("nothing is selected", "cannot undo", ...), the word delimiters, the
+;   OK/Cancel button names, the PAGE/TITLE heading keywords, the country code,
+;   the labels of the headings-and-margins dialog, and the standard menus.
+;   This file supplies them; an application's phrase file includes it:
+;
+;       $-#BOOT-TK/PABC                 (everything above the first $~ marker)
+;       $-#BOOT-TK/PABC~Edit            (one menu: File/Print, Edit, Page
+;                                        Layout, Debug, Buzzwords,
+;                                        Clipboard File/Print)
+;
+;   -#BOOT- is the boot volume, the folder $LISA_BOOT (default
+;   libs/workshop3.0); alert/alert.py looks up include files there.
+;
+;   WHERE IT IS NEEDED
+;   Only to build a ToolKit application's phrase file, e.g. with the steps of
+;   Apple's TK/MAKE exec file (the ToolKit sample P1BOXER.TEXT, and the
+;   applications made from it, include it as above). It is not needed for
+;   Office System tools written without the ToolKit, for QuickPort programs,
+;   or by the compiler or the linker.
+;
+;   ABOUT THIS VERSION
+;   Apple shipped this file as LIBTK/PABC.TEXT on the Pascal Workshop 3.0
+;   disks. That file is Apple's copyrighted text and is not part of this
+;   project. This is an independent replacement, written for this project:
+;   the alert texts are new wording. What the ToolKit's code depends on is
+;   kept as it must be: the phrase numbers (UABC's ph... constants), the alert
+;   kinds, the ^ parameters, the button and sign words, the PAGE and TITLE
+;   keywords, the word delimiter table, the dialog labels with their
+;   positions, the menu command numbers, and the standard Lisa menu names.
+;   A PHRASE file built with it therefore differs, in the alert texts, from
+;   one built on a Lisa with Apple's file.
+;
+;   Alert text parameters: ^0 the tool's name, ^1 the first argument,
+;   ^N the alert number, ^C the last command, ^K the command being undone,
+;   ^L a new line.
+;
+;   This file is in the Lisa character set (two characters of the word
+;   delimiter table are bytes $D0 and $D5).
+;
+;   The first block: the sign strings (ask, wait, stop, note, caution) and the
+;   two button names, Cancel then OK.
+?
+WAIT
+STOP
+NOTE
+CAUTION
+Cancel
+OK
+
+1 note alert
+This phrase file has no alert number ^N.^L
+Last command: ^C.
+
+2 stop alert
+^0 cannot read the disk that holds the ^0 tool.^L^L
+Put Back your documents one by one, or press the on-off button to save
+all of them.^L^L
+If this happens again, see the error messages appendix of the ^0 manual.
+
+;   phWordDelimiters = 9: the patterns that end a word (A letter, 9 digit,
+;   x any character), at most 67 characters
+9
+xAx x9x x$x x%x x.9 x.% 9,9 A'A A-A AÐA AÕA A.A
+
+;   phTrouble = 10: the tool is having trouble
+10 stop alert
+^0 has run into a problem.
+
+;   phUnknown = 11: no phrase for this error
+11 stop alert
+^0 has run into an unknown error.
+
+;   phNoText = 21: a font or style command with no text selected
+21 stop alert
+Select some text first.
+
+;   phNoSel = 22: a command that needs a selection, with nothing selected
+22 stop alert
+Select something first.
+
+;   phNoInsPt = 23: a command that needs an insertion point
+23 stop alert
+Click to set an insertion point first.
+
+;   phRevert = 24: Revert to Previous Version
+24 caution cancel alert
+Go back to the version saved ^1?
+
+;   phRevBlank = 25: Revert to Previous Version of a never-saved document
+25 caution cancel alert
+Go back to an empty document?
+
+;   phUnkCmd = 26: the selection cannot handle a menu command
+26 stop alert
+^0 cannot carry out "^1" here.
+
+;   phSelCant = 27: like 22, but something is selected
+27 stop alert
+That command does not apply to what is selected.
+
+;   phUnchanged = 28: Save & Continue or Revert with no changes
+28 note alert
+Nothing has changed since the document was last saved.
+
+;   phSaving = 29
+29 wait alert
+^0 is saving your document.^L^L
+To stop, hold down the Apple key and type a period.
+
+;   phTerminated = 30
+30 stop alert
+^0 stopped because you typed Apple-period.
+
+;   phEditClip = 31
+31 stop alert
+The Clipboard cannot be edited.
+
+;   phNoClip = 32
+32 stop alert
+The Clipboard is empty: there is nothing to Paste.
+
+;   phUnkClip = 33: the tool cannot use what is on the Clipboard
+33 stop alert
+^0 cannot Paste this kind of Clipboard contents.
+
+;   phDialogUp = 34
+34 stop alert
+Close the dialog box before selecting something else.
+
+;   phCantUndo = 35
+35 stop alert
+^0 cannot undo "^K".
+
+;   phNoCommand = 36
+36 stop alert
+There is nothing to undo yet.
+
+;   phOlderVersion = 37: the document was made by an older release
+37 caution ok alert
+This document was made by an earlier release of ^0.^L^L
+Click OK to update it for this release; click Cancel to leave it closed.
+
+;   phNewerVersion = 38: the document was made by a newer release
+38 caution insist alert
+This document was made by a later release of ^0, with features this
+release lacks.^L^L
+Click OK to open it without those features: if you open it again with the
+later release, they will be gone.^L^L
+Click Cancel to leave it closed and unchanged.
+
+;   phConverting = 39
+39 wait alert
+^0 is updating the document for this release.
+
+;   phAborting = 40
+40 wait alert
+^0 is stopping because you typed Apple-period.
+
+;   phPage = 41: the keyword in a heading for the page number
+41
+PAGE
+
+;   phTitle = 42: the keyword in a heading for the window title
+42
+TITLE
+
+;   phCantSave = 43
+43 stop alert
+^0 could not save the document.^L^L
+The disk may be full: make room on it and try again.
+
+;   phCantRevert = 44
+44 stop alert
+^0 could not read the previous version of the document.^L^L
+It may be damaged, or the disk may be too full to open it.
+
+;   phCountry = 45: the tool's country code, put in the Clipboard's universal
+;   text (1: the United States)
+45
+1
+
+;   101-150: the Dialog Building Block (UDialog, in TK2LIB)
+
+;   phTooManyChars = 101: the first two times only a soft beep (stages
+;   separated by ;), then the alert box
+101 stop soft;soft;alert
+At most ^1 characters fit here.
+
+;   102-131: the headings-and-margins dialog: label@horizontal,vertical
+;   position
+102
+Odd/Even@56,6
+
+103
+Odd Pages Only@56,6
+
+104
+Even Pages Only
+
+105
+Odd or Even
+
+106
+Min Page:@70,32
+
+107
+Max Page:@270,32
+
+;   phPageAlignment = 108, not used
+108
+Page Alignment@56,57
+
+109
+Alignment:@56,100
+
+110
+Top Left@56,68
+
+111
+Top Center
+
+112
+Top Right
+
+113
+Bottom Left@56,85
+
+114
+Bottom Center
+
+115
+Bottom Right
+
+116
+Launch New Heading@240,40
+
+117
+Page Margins@6,116
+
+118
+Units@200,122
+
+119
+inches@200,110
+
+120
+centimeters@0,0
+
+121
+left@20,156
+
+122
+leftCluster@ 100,146
+
+123
+top@20,174
+
+124
+topCluster@ 100,166
+
+125
+right@20,194
+
+126
+rightCluster@100,186
+
+127
+bottom@20,214
+
+128
+bottomCluster@100,206
+
+129
+Install Margins@560,176
+
+;   phInchTitle = 130, phCmTitle = 131: the margin scales
+130
+0.25  0.50  0.75  1.00  1.25  1.50  1.75  2.00  2.25  2.50@96, 140
+
+131
+0.5   1.0   1.5   2.0   2.5   3.0   3.5   4.0   4.5   5.0@96,140
+
+;   phNewHeading = 132: the text of a new heading
+132
+---New Heading---
+
+;   phOK = 142, phCancel = 143: the dialog's buttons
+142
+OK@640,26
+
+143
+Cancel@640,80
+
+;   151-899: other building blocks
+;   900-999: the Alert Manager's DTAlert ("12 hours ago")
+901
+;   the text before the number, singular/plural
+/
+
+902
+second/seconds
+
+903
+minute/minutes
+
+904
+hour/hours
+
+905
+day/days
+
+906
+week/weeks
+
+907
+year/years
+
+908
+;   the text after the number
+ago
+
+909
+;   the whole text, if the time is not known
+a while ago
+
+;   The standard menus, each read with $-#BOOT-TK/PABC~<menu>: the menu
+;   title, then its items, each with its command number after #
+;   (- is a separator line; /X the Apple-key equivalent).
+$~File/Print
+File/Print
+Set Aside Everything#101
+Set Aside#102
+-
+Save & Put Away#103
+Save & Continue#107
+Revert to Previous Version#108
+-
+Format for Printer ...#104
+Print ...#105
+Print As Is#111
+Monitor the Printer ...#106
+;
+$~Edit
+Edit
+Undo Last Change#205
+-
+Cut/X#202
+Copy/C#201
+Paste/V#203
+;
+$~Page Layout
+Page Layout
+Preview Actual Pages#401
+Preview Page Breaks#402
+Don't Preview Pages#403
+-
+Headings and Margins...#405
+-
+Set Horizontal Page Break#411
+Set Vertical Page Break#412
+Clear All Manual Breaks#413
+-
+Number Pages Left-To-Right#422
+Number Pages Top-To-Bottom#421
+-
+Add page strip to the right#431
+Add page strip at the bottom#432
+-
+Show Full Size#406
+Reduce to 70%#407
+Reduce to Fit#408
+;
+$~Debug
+Debug
+Report Every Event#501
+-
+Check and Count Heaps after Commands#506
+Check Heap after Frees#507
+Check List Indices#509
+-
+Dump Process Globals#510
+Dump Active Document Prelude#511
+-
+Enable Experimental Features#512
+-
+Report Garbage in Document Heap#513
+Free Garbage in Document Heap#514
+-
+Scramble Main Heap#515
+Scramble Document Heap#516
+-
+Edit Dialog#521
+Stop Editing Dialog#522
+;
+;   Buzzwords: names of commands for the Undo item and alerts, not a menu
+;   of the menu bar (the text between ^ and ^ is replaced)
+$~Buzzwords
+Buzzwords
+Set Aside ^Document^#109
+Undo ^Last Change^#206
+Redo ^Last Change^#207
+Typing#150
+Move Box#702
+Create New Heading#703
+Set Margins#704
+Some Command#156
+;
+;   The File/Print menu of the Clipboard window
+$~Clipboard File/Print
+File/Print
+Set Aside Everything#101
+Set Aside Clipboard#110
+-
+Format for Printer ...#104
+Print...#105
+Print As Is#111
+Monitor the Printer ...#106
+;
+

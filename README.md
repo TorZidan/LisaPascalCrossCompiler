@@ -401,4 +401,4 @@ I used AI extensively in this project, to write most of the code and parts of th
 
 Published under the GNU General Public License v3.0.
 
-No Apple copyright files are present in this repository.
+No Apple copyright source code is present in this repository.

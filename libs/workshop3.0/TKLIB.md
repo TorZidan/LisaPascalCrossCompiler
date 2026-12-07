@@ -4,11 +4,11 @@
 
 Core Clascal object-oriented application framework (`UObject`, `UDraw`, `UABC`): root `TObject` hierarchy, collections, streams, 32-bit `LRect`/`LPoint` QuickDraw pads, documents, windows, panes, views, selections, menus, and undoable commands.
 
-- **Object file**: `libs/workshop3.0/TKLIB.obj` (Intrinsic library (interface stripped in `libs/workshop3.0/`))
+- **Object file**: `libs/workshop3.0/TKLIB.obj` (Intrinsic library)
 - **Contents**: 3 units, 142 top-level procedures/functions, 39 Clascal classes (540 methods)
 
 > [!NOTE]
-> `libs/workshop3.0/TKLIB.obj` in this repository is a link-only stub whose embedded `INTERFACE` text was stripped (`INTRINSIC.LIB` still indexes its units). The unit interfaces and signatures below were extracted from the unstripped Workshop 3.0 / Lisa Office System `TKLIB.OBJ` build library.
+> `libs/workshop3.0/TKLIB.obj` is the full library from the Pascal Workshop 3.0 disks (Disk 8), with its unit interfaces: ToolKit programs compile against it and link with it. A ToolKit application's phrase file includes `$-#BOOT-TK/PABC`, which is [`TK/PABC.TEXT`](TK/PABC.TEXT) here: this project's own replacement for Apple's file, with the same phrase and command numbers.
 
 ## Importing and Linking
 

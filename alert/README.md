@@ -59,7 +59,14 @@ Output File Name [LosSerialFtpClientAlertsPHRASE] {T197001}
   `Lisa_Source` files with a trailing `0xFF` marker.
 * Include directives `$FILENAME`, `$FILENAME~SECTION`, and `$~SECTION` (up to
   2 nesting levels), `;` comment lines, and leading `~` line-quote characters
-  work as in `TKALERT.TEXT`.
+  work as in `TKALERT.TEXT`. An include file is looked up in the current
+  folder, the folders of the including and the top-level file and the one
+  above, then the boot folder (`$LISA_BOOT`, default `libs/workshop3.0`); a
+  volume prefix (`-#BOOT-`, `-VOL-`) is dropped. So a ToolKit application's
+  phrase file finds `$-#BOOT-TK/PABC`, the ToolKit's generic phrases, in
+  [`libs/workshop3.0/TK/PABC.TEXT`](../libs/workshop3.0/TK/PABC.TEXT) (this
+  project's replacement for Apple's file: the same phrase and command
+  numbers, new alert wording).
 
 ## Verification Status
 

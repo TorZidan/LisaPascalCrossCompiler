@@ -4,21 +4,27 @@
 
 QuickPort environment allowing traditional Pascal programs to run in Lisa Office System desktop windows with mouse/QuickDraw graphics (`UQPGraph`), printing (`UQPPrint`), and extensible Clascal terminal emulation (`UStdTerm`, `UVT100`, `USoroc`).
 
-- **Object file**: `libs/workshop3.0/QPLIB.obj` (Intrinsic library (interface stripped in `libs/workshop3.0/`))
+- **Object file**: `libs/workshop3.0/QPLIB.obj` (Intrinsic library)
 - **Contents**: 5 units, 38 top-level procedures/functions, 20 Clascal classes (27 methods)
 
 > [!NOTE]
-> `libs/workshop3.0/QPLIB.obj` in this repository is a link-only stub whose embedded `INTERFACE` text was stripped (`INTRINSIC.LIB` still indexes its units). The unit interfaces and signatures below were extracted from the unstripped Workshop 3.0 / Lisa Office System `QPLIB.OBJ` build library.
+> `libs/workshop3.0/QPLIB.obj` is the full library from the Pascal Workshop 3.0 disks (Disk 9's `QPlib.Obj`), with its unit interfaces: QuickPort programs compile against it and link with it. Its interfaces use the ToolKit's units, so a program that names a QuickPort unit directly in `USES` must name the units it depends on first (see each unit's interface dependencies below), e.g. `USES UObject, QuickDraw, UDraw, UABC, UTKUniversalText, UText, UDialog, BlkIOIntr, UStdTerm, UQPGraph;`.
 
 ## Importing and Linking
 
 ```pascal
-USES UQPGraph, UQPPrint, USoroc;
+USES UObject, QuickDraw, UDraw, UABC, UTKUniversalText, UText, UDialog,
+     BlkIOIntr, UStdTerm, UQPGraph, UQPPrint, USoroc;
 ```
 
 ```sh
-pascal/lpc.py --link=IOSPASLIB,SYS1LIB,PRLIB,QPLIB MYPROG
+pascal/lpc.py --link=IOSPASLIB,SYS1LIB,PRLIB,TKLIB,TK2LIB,QPLIB MYPROG
 ```
+
+A QuickPort application as Apple's `QP/Make` builds it (Workshop 3.0 Disk 9)
+uses Apple's QuickPort units (`QP/UQuickPort`, `QP/UQPortGraph`, ...) and
+links with `TKLIB`, `TK2LIB`, `QPLIB`, those units, `SYS1LIB` and
+`IOSPASLIB`.
 
 ## Units in This Library
 

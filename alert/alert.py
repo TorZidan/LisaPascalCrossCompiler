@@ -242,6 +242,14 @@ def su_add_extension(name: str, def_ext: str) -> str:
     return name + def_ext
 
 
+def boot_dir() -> str:
+    """The boot volume folder: $LISA_BOOT, or the compiler's default
+    libs/workshop3.0 (the folder of -#BOOT-TK/PABC.TEXT, the ToolKit's
+    generic phrases that ToolKit phrase files include)."""
+    return os.environ.get('LISA_BOOT') or os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'libs', 'workshop3.0')
+
+
 def resolve_input_file(name: str, base_dirs: Iterable[str] | None = None) -> str | None:
     """Locate an input or $include .TEXT file on the host."""
     raw = strip_lisa_volume(name)
@@ -488,6 +496,9 @@ class AlertGenerator:
                     parent_dir = os.path.dirname(cur_dir)
                     if parent_dir and parent_dir not in search_dirs:
                         search_dirs.append(parent_dir)
+                    boot = boot_dir()   # e.g. $-#BOOT-TK/PABC
+                    if boot not in search_dirs:
+                        search_dirs.append(boot)
                     inc_path = resolve_input_file(inc_name, search_dirs)
                     if inc_path is None:
                         self.mistake('Cannot open include file %s' % inc_name)
