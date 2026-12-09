@@ -10,15 +10,17 @@ PROGRAM BlockDrop;
   (ForLisaOfficeSystem_UsingQuickDraw). The idea of soft and hard drops is
   from the Lisa ToolKit version's feature list (ForLisaOfficeSystem).
 
-  Keys, as in Spectrum HoloByte's Tetris for the Macintosh (the letters, or
-  the numeric keypad), and the arrow keys of the Macintosh Plus keyboard:
-         J  4  Left arrow   move left        L  6  Right arrow  move right
-         K  5  Up arrow     rotate           I  8  Down arrow   speed up
+  Keys: the letters, and the arrow keys of the Macintosh Plus keyboard:
+         J  4  Left arrow   move left        
+         L  6  Right arrow  move right
+         K  5  Up arrow     rotate           
+         I  8  Down arrow   speed up
          ,  2  Space        drop
-         P  (Command-P)     pause            N  (Command-N)     show or hide
-                                                                the next piece
+         P  (or Command-P)  pause            
+         N  (or Command-N)  show or hide the next piece
          Return or Enter    new game, once the game is over
-         Command-G          new game         Command-Q          quit
+         Command-G          new game         
+         Command-Q          quit
   (The keypad and the main keyboard send the same digits, so 4 6 5 8 2 work
   on both.) }
 

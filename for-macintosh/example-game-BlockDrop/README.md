@@ -47,6 +47,7 @@ front.
 |---|---|
 | [`BLOCKDROP.TEXT`](BLOCKDROP.TEXT) | The program, in Lisa Pascal |
 | [`BLOCKDROPR.TEXT`](BLOCKDROPR.TEXT) | The resource definition file, for RMaker: the menus, the window, the About box, the Finder icon and bundle, and the `CODE` (the linked program) |
+| [`BlockDropIcon.png`](BlockDropIcon.png) | The application's Finder icon, as a picture: 32 x 32 pixels, transparent outside the icon's mask |
 | [`make.sh`](make.sh) | Builds everything into `build/` |
 | `build/` | Made by `make.sh` and not in git (see below) |
 
@@ -208,6 +209,43 @@ UNTIL doneFlag
 | `CODE` | The linked program (`BlockDropL`) |
 
 The program finds them by number: `GetMenu(128)`, `GetNewWindow(128, ...)`, `NoteAlert(128, NIL)`.
+
+Why 128 so often:
+
+- **IDs 0 to 127 are the System file's.** Applications number their resources from 128, which is why the
+  first resource of each type is 128.
+- **Each type is numbered on its own.** A resource is named by its type and its number, so `MENU 128`,
+  `WIND 128` and `ALRT 128` are different resources.
+- **The menus are 128 to 131,** because a menu's resource ID is also its menu ID, which tells the program
+  which menu was chosen.
+- **Other applications on the same disk can use the same numbers.** An application's resources are in its
+  own file, and while it runs only that file and the System file are searched. The Finder tells the
+  applications' icons apart by their creator (here `BDRP`), which must be unique.
+
+The creator, `BDRP` (Block DRoP), is always exactly 4 characters, like the file type (`APPL`) and the
+resource types (`MENU`, `ICN#`). A longer name such as `BLOCKDROP` can't be used: `maccom.py` would cut
+it to `BLOC`. Apple kept all-lowercase creators for itself, so use at least one capital. The creator is
+in three places, which must match: `-c BDRP` in `make.sh`, and `Type BDRP = STR` and the bundle's
+`BDRP 0` in `BLOCKDROPR.TEXT`.
+
+### The application icon
+
+The icon is the `ICN#` resource in file `BLOCKDROPR.TEXT`: 32 lines of 8 hex digits for the picture (one line per row of 32 pixels,
+a 1 bit is black), then 32 lines for the mask, the pixels that belong to the icon. Here the mask covers the
+whole well, so the inside of the well is white, not the desktop pattern.
+
+`BlockDropIcon.png` is the same icon, as a PNG file. To change the icon, edit the PNG in any paint program,
+keeping it 32 x 32 pixels in black, white and transparent, and save it into `BLOCKDROPR.TEXT` with
+[`png2icn.py`](../png2icn.py):
+
+```sh
+python3 ../png2icn.py -u BLOCKDROPR.TEXT BlockDropIcon.png   # the PNG into the ICN#
+python3 ../png2icn.py -x BLOCKDROPR.TEXT BlockDropIcon.png   # the ICN# into the PNG
+./make.sh
+```
+
+The transparent pixels become the mask. A picture without transparency gets the icon's outline as its
+mask, and `-m MASK.png` gives a mask of your own. See `png2icn.py -h`.
 
 ## Credits
 

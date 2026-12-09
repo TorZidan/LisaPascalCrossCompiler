@@ -16,6 +16,7 @@ are Python 3 tools that use the standard Python library only.
 | [`rmaker.py`](rmaker.py) | `RMaker` | Compiles a resource definition file (`xxxR.TEXT`) into a resource file, turning the linked program into `CODE` resources |
 | [`maccom.py`](maccom.py) | `MacCom` | Puts the resource file on a Macintosh 400K disk image as an application (type, creator, bundle bit), optionally a startup disk |
 | [`maccode.py`](maccode.py) | (inside RMaker) | Converts a linked program into `CODE 0` (jump table, A5 world) and `CODE 1..n` |
+| [`png2icn.py`](png2icn.py) | (ResEdit, or the hex typed in by hand) | Turns a 32 x 32 PNG into the hex of an `ICN#` icon and its mask for the resource definition file (`-u` puts it there), and back (`-x`) |
 | [`mfs.py`](mfs.py) | — | Reads and writes MFS disk images (`.dc42` or raw): `list`, `dump`, `create` |
 | [`rsrcfork.py`](rsrcfork.py) | — | Lists, extracts and compares resource forks |
 
