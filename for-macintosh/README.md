@@ -26,11 +26,16 @@ The *Macintosh Software Supplement* floppy disk images are Apple's copyrighted s
 Bitsavers has disk images of all of them in one zip file:
 [`5-85_Workshop_Supplement.zip`](https://bitsavers.org/bits/Apple/Lisa/workshop_3.0/5-85_Workshop_Supplement.zip).
 
-If you want to successfully build the examples below and  run [the tests](#verification), you will need to download and extract that zip file.
-Download it with `rsync` or a web browser (bitsavers refuses plain `curl` commands),
+You DON'T need them in order to build your own Macintosh apps. You need them for two things:
+
+* If you want to successfully build the `Samp` example below and/or run [the tests](#verification).
+
+* If you want to create bootable Macintosh floppy disk image files that contain your app.
+
+In this case, download the zip file with `rsync` or a web browser (bitsavers refuses plain `curl` commands),
 then extract its disk images into `tests/workshop3.9_supplement_DO_NOT_COMMIT/`,
 where the examples below and [the tests](#verification) look for them (git
-ignores that folder). From this folder:
+ignores that folder). To do so from this folder:
 
 ```sh
 rsync -t rsync://bitsavers.org/bitsavers/bits/Apple/Lisa/workshop_3.0/5-85_Workshop_Supplement.zip .
@@ -40,7 +45,7 @@ unzip -j 5-85_Workshop_Supplement.zip '*.dc42' -d tests/workshop3.9_supplement_D
 (`-j` drops the zip's folder `5-85_Workshop_Supplement/`; the zip also holds
 photos of the disk labels, which aren't needed.)
 
-## Quick start
+## Quick start: The `Samp` example app
 
 This builds Apple's sample application *Samp*. Its source, `Example/Samp.TEXT`
 (Pascal) and `Example/SampR.TEXT` (RMaker resource definitions), is on the
@@ -116,6 +121,10 @@ the Lisa libraries with `{$U-}`, as Apple's examples do:
 USES {$U Obj/MemTypes } MemTypes, {$U Obj/QuickDraw} QuickDraw,
      {$U Obj/OSIntf   } OSIntf,   {$U Obj/ToolIntf } ToolIntf;
 ```
+
+## A more sophisticated example: a complete Macintosh game
+
+Find the **Block Drop** source code [here](./example-game-BlockDrop).
 
 ## Quick intro to Macintosh emulators
 
