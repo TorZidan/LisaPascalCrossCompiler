@@ -1,0 +1,149 @@
+*  BLOCKDROPR.TEXT -- the resources of Block Drop, for rmaker.py (RMaker)
+
+BlockDrop.Rsrc
+
+* Version data for the Finder (the creator, BDRP)
+Type BDRP = STR
+  ,0
+Block Drop 1.0 -- a falling-block puzzle game
+
+Type MENU
+  ,128
+*** the apple symbol ***
+  \14
+    About Block Drop...
+    (-
+
+  ,129
+  File
+    New Game/G
+    (-
+    Quit/Q
+
+* for desk accessories only
+  ,130
+  Edit
+    Undo/Z
+    (-
+    Cut/X
+    Copy/C
+    Paste/V
+    Clear
+
+* the keys of Spectrum HoloByte's Tetris: Command-P, Command-N
+  ,131
+  Options
+    Pause/P
+    Next Piece/N
+
+* The game window (global top left bottom right), noGrowDocProc
+Type WIND
+  ,128
+  Block Drop
+  44 96 330 416
+  Visible NoGoAway
+  4
+  0
+
+* About box
+Type ALRT
+  ,128
+  70 81 250 431
+  128
+  5555
+
+Type DITL
+  ,128
+  2
+    BtnItem Enabled
+    146 260 166 336
+OK
+
+    StatText Disabled
+    12 60 138 340
+Block Drop 1.0\0D\0DA falling-block puzzle game for the Macintosh, written with AI in 2026 in Lisa Pascal and built with the Lisa Pascal cross-compiler at https://github.com/TorZidan/LisaPascalCrossCompiler.
+
+* The Finder's information: the application icon
+Type BNDL
+  ,128
+  BDRP 0
+  2
+  ICN# 1
+  0 128
+  FREF 1
+  0 128
+
+Type FREF
+  ,128
+  APPL 0
+
+Type ICN#
+  ,128
+  2
+3000000C
+3000000C
+303FFC0C
+3035D40C
+302BAC0C
+3035D40C
+302BAC0C
+303FFC0C
+3000FC0C
+3000D40C
+3000AC0C
+3000D40C
+3000AC0C
+3000FC0C
+3FC003FC
+3D40035C
+3AC002BC
+3D40035C
+3AC002BC
+3FC003FC
+3FFF03FC
+3D75035C
+3AEB02BC
+3D75035C
+3AEB02BC
+3FFF03FC
+3000000C
+3000000C
+3FFFFFFC
+3FFFFFFC
+00000000
+00000000
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+3FFFFFFC
+00000000
+00000000
+
+Type CODE
+  BlockDropL,0

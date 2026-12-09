@@ -131,9 +131,12 @@ class MFSVolume:
                 p += p & 1
 
 
-def build_image(volname: str, files: list[MFSFile], boot: bytes = b'') -> bytes:
+def build_image(volname: str, files: list[MFSFile], boot: bytes = b'', crdate: int = 0) -> bytes:
     """a new 400K MFS volume with files (as the Finder initializes a disk:
-    12-block directory at block 4, 1K allocation blocks from block 16)"""
+    12-block directory at block 4, 1K allocation blocks from block 16).
+    crdate: the volume's creation date (default: now); its modification
+    date is now (MFS keeps it in drLsBkUp, which the Finder shows as the
+    disk's "Modified" date)"""
     dirst, bllen, alblst, alblksiz = 4, 12, 16, 1024
     nmalblks = 391                  # as on the Finder's 400K disks (the last 1K is not used)
     disk = bytearray(SECTORS * SECTOR)
@@ -183,7 +186,7 @@ def build_image(volname: str, files: list[MFSFile], boot: bytes = b'') -> bytes:
         p += len(e)
     used = nextblk[0] - 2
     vn = volname.encode('mac_roman')[:27]
-    mdb = struct.pack('>HIIHHHHHIIHIH', MFS_SIG, now, 0, 0, len(files), dirst, bllen,
+    mdb = struct.pack('>HIIHHHHHIIHIH', MFS_SIG, crdate or now, now, 0, len(files), dirst, bllen,
                       nmalblks, alblksiz, 8 * alblksiz, alblst, fnum, nmalblks - used)
     mdb += bytes([len(vn)]) + vn.ljust(27, b'\0')
     # the 12-bit block map

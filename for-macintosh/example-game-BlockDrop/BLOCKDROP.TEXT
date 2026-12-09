@@ -1,0 +1,874 @@
+PROGRAM BlockDrop;
+
+{ BlockDrop -- a falling-block puzzle game for the Macintosh (64K ROM, 128K
+  and up), in Lisa Pascal for the Lisa Workshop's Macintosh Software
+  Supplement; built with LisaPascalCrossCompiler/for-macintosh (see make.sh).
+
+  The game logic (the piece table PieceCell, unchanged; the board,
+  PieceFits, LockPiece, the line clearing, the scoring and the game flow) is
+  reused from the Lisa QuickDraw version of the game
+  (ForLisaOfficeSystem_UsingQuickDraw). The idea of soft and hard drops is
+  from the Lisa ToolKit version's feature list (ForLisaOfficeSystem).
+
+  Keys, as in Spectrum HoloByte's Tetris for the Macintosh (the letters, or
+  the numeric keypad), and the arrow keys of the Macintosh Plus keyboard:
+         J  4  Left arrow   move left        L  6  Right arrow  move right
+         K  5  Up arrow     rotate           I  8  Down arrow   speed up
+         ,  2  Space        drop
+         P  (Command-P)     pause            N  (Command-N)     show or hide
+                                                                the next piece
+         Return or Enter    new game, once the game is over
+         Command-G          new game         Command-Q          quit
+  (The keypad and the main keyboard send the same digits, so 4 6 5 8 2 work
+  on both.) }
+
+{$X-}  {turn off automatic stack expansion}
+{$U-}  {turn off Lisa libraries}
+{$R-}  {turn off range checking}
+
+USES {$U Obj/MemTypes } MemTypes,
+     {$U Obj/QuickDraw} QuickDraw,
+     {$U Obj/OSIntf   } OSIntf,
+     {$U Obj/ToolIntf } ToolIntf;
+
+CONST appleID = 128;      {menu resource IDs}
+      fileID  = 129;
+      editID  = 130;
+      optionsID = 131;
+      appleM  = 1;        {indexes in myMenus}
+      fileM   = 2;
+      editM   = 3;
+      optionsM = 4;
+      menuCount = 4;
+
+      aboutItem = 1;      {Apple menu}
+      newItem   = 1;      {File menu}
+      quitItem  = 3;
+      pauseItem = 1;      {Options menu}
+      nextItem  = 2;
+
+      windowID = 128;
+      aboutID  = 128;     {ALRT}
+
+      boardCols = 10;
+      boardRows = 20;
+      cellSize  = 13;     {pixels}
+      boardLeft = 16;     {the board's top left corner in the window}
+      boardTop  = 12;
+      panelLeft = 170;    {the information panel}
+
+      kLeftArrow  = 28;   {Macintosh Plus keyboard}
+      kRightArrow = 29;
+      kUpArrow    = 30;
+      kDownArrow  = 31;
+      kReturn     = 13;
+      kEnter      = 3;
+
+TYPE BoardArray = ARRAY[0..9,0..19] OF INTEGER;   {0 empty, 1..7 piece type + 1}
+
+VAR myMenus: ARRAY[1..menuCount] OF MenuHandle;
+    dragRect: Rect;
+    wRecord: WindowRecord;
+    myWindow: WindowPtr;
+    whichWindow: WindowPtr;             {the window FindWindow found}
+    myEvent: EventRecord;
+    doneFlag: BOOLEAN;
+
+    pats: ARRAY[0..6] OF Pattern;      {one fill pattern per piece type}
+    board: BoardArray;
+    pieceType,nextType: INTEGER;
+    pieceCol,pieceRow,rotation: INTEGER;
+    bag: ARRAY[0..6] OF INTEGER;        {the shuffled next seven pieces}
+    bagCount: INTEGER;
+    score,best: LONGINT;
+    lines,level,lastClear: INTEGER;
+    fallTicks: INTEGER;                 {ticks between two steps down}
+    nextFall: LONGINT;                  {TickCount of the next step down}
+    gameOver,paused: BOOLEAN;
+    showNext: BOOLEAN;                  {the next piece is shown}
+
+
+{ ---------------------------------------------------------------- pieces }
+
+PROCEDURE PieceCell(n,typ,rot: INTEGER; VAR dc,dr: INTEGER);
+{ the column and row offsets of cell n (0..3) of piece typ (0..6) in
+  rotation rot (0..3); from the Lisa QuickDraw version }
+BEGIN
+  dc:=0;
+  dr:=0;
+
+  CASE typ OF
+    0: BEGIN
+         IF (rot=0) OR (rot=2) THEN
+           CASE n OF
+             0: BEGIN dc:=-1; dr:=0 END;
+             1: BEGIN dc:=0;  dr:=0 END;
+             2: BEGIN dc:=1;  dr:=0 END;
+             3: BEGIN dc:=2;  dr:=0 END
+           END
+         ELSE
+           CASE n OF
+             0: BEGIN dc:=0; dr:=0 END;
+             1: BEGIN dc:=0; dr:=1 END;
+             2: BEGIN dc:=0; dr:=2 END;
+             3: BEGIN dc:=0; dr:=3 END
+           END
+       END;
+
+    1: BEGIN
+         CASE rot OF
+           0: CASE n OF
+                0: BEGIN dc:=-1; dr:=0 END;
+                1: BEGIN dc:=-1; dr:=1 END;
+                2: BEGIN dc:=0;  dr:=1 END;
+                3: BEGIN dc:=1;  dr:=1 END
+              END;
+           1: CASE n OF
+                0: BEGIN dc:=0; dr:=0 END;
+                1: BEGIN dc:=1; dr:=0 END;
+                2: BEGIN dc:=0; dr:=1 END;
+                3: BEGIN dc:=0; dr:=2 END
+              END;
+           2: CASE n OF
+                0: BEGIN dc:=-1; dr:=0 END;
+                1: BEGIN dc:=0;  dr:=0 END;
+                2: BEGIN dc:=1;  dr:=0 END;
+                3: BEGIN dc:=1;  dr:=1 END
+              END;
+           3: CASE n OF
+                0: BEGIN dc:=1; dr:=0 END;
+                1: BEGIN dc:=1; dr:=1 END;
+                2: BEGIN dc:=0; dr:=2 END;
+                3: BEGIN dc:=1; dr:=2 END
+              END
+         END
+       END;
+
+    2: BEGIN
+         CASE rot OF
+           0: CASE n OF
+                0: BEGIN dc:=1;  dr:=0 END;
+                1: BEGIN dc:=-1; dr:=1 END;
+                2: BEGIN dc:=0;  dr:=1 END;
+                3: BEGIN dc:=1;  dr:=1 END
+              END;
+           1: CASE n OF
+                0: BEGIN dc:=0; dr:=0 END;
+                1: BEGIN dc:=0; dr:=1 END;
+                2: BEGIN dc:=0; dr:=2 END;
+                3: BEGIN dc:=1; dr:=2 END
+              END;
+           2: CASE n OF
+                0: BEGIN dc:=-1; dr:=0 END;
+                1: BEGIN dc:=0;  dr:=0 END;
+                2: BEGIN dc:=1;  dr:=0 END;
+                3: BEGIN dc:=-1; dr:=1 END
+              END;
+           3: CASE n OF
+                0: BEGIN dc:=-1; dr:=0 END;
+                1: BEGIN dc:=0;  dr:=0 END;
+                2: BEGIN dc:=0;  dr:=1 END;
+                3: BEGIN dc:=0;  dr:=2 END
+              END
+         END
+       END;
+
+    3: BEGIN
+         CASE n OF
+           0: BEGIN dc:=0; dr:=0 END;
+           1: BEGIN dc:=1; dr:=0 END;
+           2: BEGIN dc:=0; dr:=1 END;
+           3: BEGIN dc:=1; dr:=1 END
+         END
+       END;
+
+    4: BEGIN
+         IF (rot=0) OR (rot=2) THEN
+           CASE n OF
+             0: BEGIN dc:=0;  dr:=0 END;
+             1: BEGIN dc:=1;  dr:=0 END;
+             2: BEGIN dc:=-1; dr:=1 END;
+             3: BEGIN dc:=0;  dr:=1 END
+           END
+         ELSE
+           CASE n OF
+             0: BEGIN dc:=0; dr:=0 END;
+             1: BEGIN dc:=0; dr:=1 END;
+             2: BEGIN dc:=1; dr:=1 END;
+             3: BEGIN dc:=1; dr:=2 END
+           END
+       END;
+
+    5: BEGIN
+         CASE rot OF
+           0: CASE n OF
+                0: BEGIN dc:=0;  dr:=0 END;
+                1: BEGIN dc:=-1; dr:=1 END;
+                2: BEGIN dc:=0;  dr:=1 END;
+                3: BEGIN dc:=1;  dr:=1 END
+              END;
+           1: CASE n OF
+                0: BEGIN dc:=0; dr:=0 END;
+                1: BEGIN dc:=0; dr:=1 END;
+                2: BEGIN dc:=1; dr:=1 END;
+                3: BEGIN dc:=0; dr:=2 END
+              END;
+           2: CASE n OF
+                0: BEGIN dc:=-1; dr:=0 END;
+                1: BEGIN dc:=0;  dr:=0 END;
+                2: BEGIN dc:=1;  dr:=0 END;
+                3: BEGIN dc:=0;  dr:=1 END
+              END;
+           3: CASE n OF
+                0: BEGIN dc:=0;  dr:=0 END;
+                1: BEGIN dc:=-1; dr:=1 END;
+                2: BEGIN dc:=0;  dr:=1 END;
+                3: BEGIN dc:=0;  dr:=2 END
+              END
+         END
+       END;
+
+    6: BEGIN
+         IF (rot=0) OR (rot=2) THEN
+           CASE n OF
+             0: BEGIN dc:=-1; dr:=0 END;
+             1: BEGIN dc:=0;  dr:=0 END;
+             2: BEGIN dc:=0;  dr:=1 END;
+             3: BEGIN dc:=1;  dr:=1 END
+           END
+         ELSE
+           CASE n OF
+             0: BEGIN dc:=1; dr:=0 END;
+             1: BEGIN dc:=0; dr:=1 END;
+             2: BEGIN dc:=1; dr:=1 END;
+             3: BEGIN dc:=0; dr:=2 END
+           END
+       END
+  END
+END;
+
+
+FUNCTION CellFree(col,row: INTEGER): BOOLEAN;
+BEGIN
+  IF (col<0) OR (col>9) OR (row<0) OR (row>19) THEN
+    CellFree:=FALSE
+  ELSE
+    CellFree:=board[col,row]=0
+END;
+
+
+FUNCTION PieceFits(col,row,rot: INTEGER): BOOLEAN;
+VAR n,dc,dr: INTEGER;
+    fits: BOOLEAN;
+BEGIN
+  fits:=TRUE;
+  FOR n:=0 TO 3 DO
+    BEGIN
+      PieceCell(n,pieceType,rot,dc,dr);
+      IF NOT CellFree(col+dc,row+dr) THEN
+        fits:=FALSE
+    END;
+  PieceFits:=fits
+END;
+
+
+PROCEDURE LockPiece(col,row,rot: INTEGER);
+VAR n,dc,dr: INTEGER;
+BEGIN
+  FOR n:=0 TO 3 DO
+    BEGIN
+      PieceCell(n,pieceType,rot,dc,dr);
+      board[col+dc,row+dr]:=pieceType+1
+    END
+END;
+
+
+FUNCTION RowFull(testRow: INTEGER): BOOLEAN;
+VAR testCol: INTEGER;
+    full: BOOLEAN;
+BEGIN
+  full:=TRUE;
+  FOR testCol:=0 TO 9 DO
+    IF board[testCol,testRow]=0 THEN
+      full:=FALSE;
+  RowFull:=full
+END;
+
+
+PROCEDURE ClearRow(clearAt: INTEGER);
+VAR moveRow,moveCol: INTEGER;
+BEGIN
+  FOR moveRow:=clearAt DOWNTO 1 DO
+    FOR moveCol:=0 TO 9 DO
+      board[moveCol,moveRow]:=board[moveCol,moveRow-1];
+
+  FOR moveCol:=0 TO 9 DO
+    board[moveCol,0]:=0
+END;
+
+
+FUNCTION NextFromBag: INTEGER;
+{ the pieces come in shuffled sets of all seven }
+VAR i,j,t: INTEGER;
+BEGIN
+  IF bagCount=0 THEN
+    BEGIN
+      FOR i:=0 TO 6 DO bag[i]:=i;
+      FOR i:=6 DOWNTO 1 DO
+        BEGIN
+          j:=ABS(Random) MOD (i+1);
+          t:=bag[i]; bag[i]:=bag[j]; bag[j]:=t
+        END;
+      bagCount:=7
+    END;
+  bagCount:=bagCount-1;
+  NextFromBag:=bag[bagCount]
+END;
+
+
+{ --------------------------------------------------------------- drawing }
+
+PROCEDURE CellRect(col,row: INTEGER; VAR b: Rect);
+VAR x,y: INTEGER;
+BEGIN
+  x:=boardLeft + col*cellSize;
+  y:=boardTop + row*cellSize;
+  SetRect(b,x,y,x+cellSize,y+cellSize)
+END;
+
+
+PROCEDURE DrawCell(col,row,typ: INTEGER);
+VAR b: Rect;
+BEGIN
+  CellRect(col,row,b);
+  IF typ<0 THEN
+    EraseRect(b)
+  ELSE
+    BEGIN
+      FillRect(b,pats[typ]);
+      FrameRect(b)
+    END
+END;
+
+
+PROCEDURE DrawPiece(col,row,rot: INTEGER; erase: BOOLEAN);
+VAR n,dc,dr: INTEGER;
+BEGIN
+  FOR n:=0 TO 3 DO
+    BEGIN
+      PieceCell(n,pieceType,rot,dc,dr);
+      IF erase THEN
+        DrawCell(col+dc,row+dr,-1)
+      ELSE
+        DrawCell(col+dc,row+dr,pieceType)
+    END
+END;
+
+
+PROCEDURE DrawBoard;
+VAR drawRow,drawCol: INTEGER;
+    r: Rect;
+BEGIN
+  SetRect(r,boardLeft,boardTop,boardLeft+boardCols*cellSize,boardTop+boardRows*cellSize);
+  EraseRect(r);
+  FOR drawRow:=0 TO 19 DO
+    FOR drawCol:=0 TO 9 DO
+      IF board[drawCol,drawRow]<>0 THEN
+        DrawCell(drawCol,drawRow,board[drawCol,drawRow]-1);
+  InsetRect(r,-2,-2);
+  PenSize(2,2);
+  FrameRect(r);
+  PenSize(1,1)
+END;
+
+
+PROCEDURE DrawNumber(n: LONGINT);
+{ draws n (0 or more) at the pen position }
+VAR digits: ARRAY[1..10] OF CHAR;
+    count: INTEGER;
+BEGIN
+  count:=0;
+  REPEAT
+    count:=count+1;
+    digits[count]:=CHR(ORD('0') + n MOD 10);
+    n:=n DIV 10
+  UNTIL n=0;
+  WHILE count>0 DO
+    BEGIN
+      DrawChar(digits[count]);
+      count:=count-1
+    END
+END;
+
+
+PROCEDURE DrawStats;
+VAR box: Rect;
+BEGIN
+  SetRect(box,panelLeft,44,panelLeft+140,124);
+  EraseRect(box);
+  MoveTo(panelLeft,58);  DrawString('Score');
+  MoveTo(panelLeft+60,58);  DrawNumber(score);
+  MoveTo(panelLeft,76);  DrawString('Lines');
+  MoveTo(panelLeft+60,76);  DrawNumber(lines);
+  MoveTo(panelLeft,94);  DrawString('Level');
+  MoveTo(panelLeft+60,94);  DrawNumber(level);
+  MoveTo(panelLeft,112); DrawString('Best');
+  MoveTo(panelLeft+60,112); DrawNumber(best)
+END;
+
+
+PROCEDURE DrawNext;
+VAR n,dc,dr,x,y: INTEGER;
+    box,b: Rect;
+BEGIN
+  SetRect(box,panelLeft,128,panelLeft+140,184);
+  EraseRect(box);
+  MoveTo(panelLeft,142);
+  DrawString('Next');
+  IF showNext THEN
+    FOR n:=0 TO 3 DO
+      BEGIN
+        PieceCell(n,nextType,0,dc,dr);
+        x:=panelLeft + 40 + dc*11;
+        y:=150 + dr*11;
+        SetRect(b,x,y,x+11,y+11);
+        FillRect(b,pats[nextType]);
+        FrameRect(b)
+      END
+  ELSE
+    BEGIN
+      MoveTo(panelLeft+40,142);
+      DrawString('(N shows it)')
+    END
+END;
+
+
+PROCEDURE ShowStatus;
+{ the message area: paused, game over, or the keys }
+VAR box: Rect;
+BEGIN
+  SetRect(box,panelLeft,188,panelLeft+144,282);
+  EraseRect(box);
+  IF gameOver THEN
+    BEGIN
+      TextFace([bold]);
+      MoveTo(panelLeft,206); DrawString('Game over');
+      TextFace([]);
+      MoveTo(panelLeft,224); DrawString('Press Return or');
+      MoveTo(panelLeft,240);
+      DrawChar(CHR(17));      {the Command key's symbol, as in the menus}
+      DrawString('G to play.')
+    END
+  ELSE IF paused THEN
+    BEGIN
+      TextFace([bold]);
+      MoveTo(panelLeft,206); DrawString('Paused');
+      TextFace([]);
+      MoveTo(panelLeft,224); DrawString('Press P to go on.')
+    END
+  ELSE
+    BEGIN
+      MoveTo(panelLeft,206); DrawString('J L      move');
+      MoveTo(panelLeft,222); DrawString('K        rotate');
+      MoveTo(panelLeft,238); DrawString('I        speed up');
+      MoveTo(panelLeft,254); DrawString('Space ,  drop');
+      MoveTo(panelLeft,270); DrawString('P pause  N next')
+    END
+END;
+
+
+PROCEDURE DrawAll;
+BEGIN
+  EraseRect(thePort^.portRect);
+  DrawBoard;
+  IF NOT gameOver THEN
+    DrawPiece(pieceCol,pieceRow,rotation,FALSE);
+  TextFace([bold]);
+  MoveTo(panelLeft,26);
+  DrawString('Block Drop');
+  TextFace([]);
+  DrawStats;
+  DrawNext;
+  ShowStatus
+END;
+
+
+{ ------------------------------------------------------------- the game }
+
+PROCEDURE SetSpeed;
+BEGIN
+  fallTicks:=48 - (level-1)*4;
+  IF fallTicks<6 THEN
+    fallTicks:=6
+END;
+
+
+PROCEDURE CheckMenus;
+BEGIN
+  IF gameOver THEN
+    DisableItem(myMenus[optionsM],pauseItem)
+  ELSE
+    EnableItem(myMenus[optionsM],pauseItem);
+  CheckItem(myMenus[optionsM],pauseItem,paused);
+  CheckItem(myMenus[optionsM],nextItem,showNext)
+END;
+
+
+PROCEDURE SpawnPiece;
+BEGIN
+  pieceCol:=4;
+  pieceRow:=0;
+  rotation:=0;
+  pieceType:=nextType;
+  nextType:=NextFromBag;
+  DrawNext;
+  nextFall:=TickCount + fallTicks;
+
+  IF PieceFits(pieceCol,pieceRow,rotation) THEN
+    DrawPiece(pieceCol,pieceRow,rotation,FALSE)
+  ELSE
+    BEGIN
+      gameOver:=TRUE;
+      IF score>best THEN
+        BEGIN
+          best:=score;
+          DrawStats
+        END;
+      SysBeep(10);
+      ShowStatus;
+      CheckMenus
+    END
+END;
+
+
+PROCEDURE NewGame;
+VAR rr,cc: INTEGER;
+BEGIN
+  FOR rr:=0 TO 19 DO
+    FOR cc:=0 TO 9 DO
+      board[cc,rr]:=0;
+  score:=0;
+  lines:=0;
+  level:=1;
+  lastClear:=0;
+  SetSpeed;
+  gameOver:=FALSE;
+  paused:=FALSE;
+  bagCount:=0;
+  nextType:=NextFromBag;
+  DrawBoard;
+  DrawStats;
+  ShowStatus;
+  CheckMenus;
+  SpawnPiece
+END;
+
+
+PROCEDURE SetPause(onFlag: BOOLEAN);
+BEGIN
+  IF (NOT gameOver) AND (paused<>onFlag) THEN
+    BEGIN
+      paused:=onFlag;
+      IF NOT paused THEN
+        nextFall:=TickCount + fallTicks;
+      ShowStatus;
+      CheckMenus
+    END
+END;
+
+
+PROCEDURE CheckLines;
+VAR scanRow: INTEGER;
+BEGIN
+  lastClear:=0;
+  scanRow:=19;
+  WHILE scanRow>=0 DO
+    IF RowFull(scanRow) THEN
+      BEGIN
+        ClearRow(scanRow);
+        lastClear:=lastClear+1
+      END
+    ELSE
+      scanRow:=scanRow-1;
+  IF lastClear>0 THEN
+    DrawBoard
+END;
+
+
+PROCEDURE AddScore;
+VAR lv: LONGINT;      {in LONGINT, so that 1200 * level does not overflow}
+BEGIN
+  lv:=level;
+  CASE lastClear OF
+    1: score:=score + 40*lv;
+    2: score:=score + 100*lv;
+    3: score:=score + 300*lv;
+    4: score:=score + 1200*lv
+  END;
+  lines:=lines+lastClear;
+  level:=1 + lines DIV 10;
+  SetSpeed;
+  DrawStats
+END;
+
+
+PROCEDURE LandPiece;
+BEGIN
+  LockPiece(pieceCol,pieceRow,rotation);
+  CheckLines;
+  IF lastClear>0 THEN
+    BEGIN
+      IF lastClear=4 THEN SysBeep(20) ELSE SysBeep(5);
+      AddScore
+    END;
+  SpawnPiece
+END;
+
+
+FUNCTION MovePiece(dCol,dRow: INTEGER): BOOLEAN;
+{ moves the piece if it fits there; TRUE if it moved }
+BEGIN
+  IF PieceFits(pieceCol+dCol,pieceRow+dRow,rotation) THEN
+    BEGIN
+      DrawPiece(pieceCol,pieceRow,rotation,TRUE);
+      pieceCol:=pieceCol+dCol;
+      pieceRow:=pieceRow+dRow;
+      DrawPiece(pieceCol,pieceRow,rotation,FALSE);
+      MovePiece:=TRUE
+    END
+  ELSE
+    MovePiece:=FALSE
+END;
+
+
+PROCEDURE RotatePiece;
+{ turns the piece; next to a wall or a block it may move one or two columns }
+VAR newRot,i,shift: INTEGER;
+    done: BOOLEAN;
+BEGIN
+  newRot:=(rotation+1) MOD 4;
+  done:=FALSE;
+  i:=0;
+  WHILE (NOT done) AND (i<5) DO
+    BEGIN
+      CASE i OF
+        0: shift:=0;
+        1: shift:=-1;
+        2: shift:=1;
+        3: shift:=-2;
+        4: shift:=2
+      END;
+      IF PieceFits(pieceCol+shift,pieceRow,newRot) THEN
+        BEGIN
+          DrawPiece(pieceCol,pieceRow,rotation,TRUE);
+          pieceCol:=pieceCol+shift;
+          rotation:=newRot;
+          DrawPiece(pieceCol,pieceRow,rotation,FALSE);
+          done:=TRUE
+        END;
+      i:=i+1
+    END
+END;
+
+
+PROCEDURE StepDown;
+{ gravity, or the down key: one row down, or land }
+BEGIN
+  IF NOT MovePiece(0,1) THEN
+    LandPiece;
+  nextFall:=TickCount + fallTicks
+END;
+
+
+PROCEDURE HardDrop;
+VAR rows: INTEGER;
+BEGIN
+  rows:=0;
+  WHILE MovePiece(0,1) DO
+    rows:=rows+1;
+  score:=score + 2*rows;
+  DrawStats;
+  LandPiece
+END;
+
+
+PROCEDURE ToggleNext;
+BEGIN
+  showNext:=NOT showNext;
+  DrawNext;
+  CheckMenus
+END;
+
+
+PROCEDURE DoKey(ch: CHAR);
+BEGIN
+  IF (ch='n') OR (ch='N') THEN
+    ToggleNext
+  ELSE IF (ch='p') OR (ch='P') THEN
+    SetPause(NOT paused)
+  ELSE IF (ORD(ch)=kReturn) OR (ORD(ch)=kEnter) THEN
+    BEGIN
+      IF gameOver THEN NewGame
+    END
+  ELSE IF (NOT gameOver) AND (NOT paused) THEN
+    BEGIN
+      IF (ch='j') OR (ch='J') OR (ch='4') OR (ORD(ch)=kLeftArrow) THEN
+        BEGIN IF MovePiece(-1,0) THEN ; END
+      ELSE IF (ch='l') OR (ch='L') OR (ch='6') OR (ORD(ch)=kRightArrow) THEN
+        BEGIN IF MovePiece(1,0) THEN ; END
+      ELSE IF (ch='k') OR (ch='K') OR (ch='5') OR (ORD(ch)=kUpArrow) THEN
+        RotatePiece
+      ELSE IF (ch='i') OR (ch='I') OR (ch='8') OR (ORD(ch)=kDownArrow) THEN
+        BEGIN
+          IF MovePiece(0,1) THEN
+            BEGIN
+              score:=score+1;
+              DrawStats;
+              nextFall:=TickCount + fallTicks
+            END
+          ELSE
+            StepDown
+        END
+      ELSE IF (ch=' ') OR (ch=',') OR (ch='2') THEN
+        HardDrop
+    END
+END;
+
+
+{ ----------------------------------------------------- the application }
+
+PROCEDURE InitPatterns;
+BEGIN
+  StuffHex(@pats[0],'FFFFFFFFFFFFFFFF');   {black}
+  StuffHex(@pats[1],'DD77DD77DD77DD77');   {dark gray}
+  StuffHex(@pats[2],'AA55AA55AA55AA55');   {gray}
+  StuffHex(@pats[3],'8822882288228822');   {light gray}
+  StuffHex(@pats[4],'1122448811224488');   {diagonal lines}
+  StuffHex(@pats[5],'FF00FF00FF00FF00');   {horizontal lines}
+  StuffHex(@pats[6],'F0F0F0F00F0F0F0F')    {checks}
+END;
+
+
+PROCEDURE SetUpMenus;
+VAR i: INTEGER;
+BEGIN
+  myMenus[appleM]:=GetMenu(appleID);
+  AddResMenu(myMenus[appleM],'DRVR');
+  myMenus[fileM]:=GetMenu(fileID);
+  myMenus[editM]:=GetMenu(editID);
+  myMenus[optionsM]:=GetMenu(optionsID);
+  FOR i:=1 TO menuCount DO InsertMenu(myMenus[i],0);
+  DrawMenuBar
+END;
+
+
+PROCEDURE DoCommand(mResult: LONGINT);
+VAR theItem,theMenu,temp: INTEGER;
+    name: Str255;
+BEGIN
+  theItem:=LoWord(mResult);
+  theMenu:=HiWord(mResult);
+  CASE theMenu OF
+    appleID:
+      IF theItem=aboutItem THEN
+        BEGIN
+          SetPause(TRUE);
+          temp:=NoteAlert(aboutID,NIL)
+        END
+      ELSE
+        BEGIN
+          SetPause(TRUE);
+          GetItem(myMenus[appleM],theItem,name);
+          temp:=OpenDeskAcc(name);
+          SetPort(myWindow)
+        END;
+    fileID:
+      CASE theItem OF
+        newItem:   NewGame;
+        quitItem:  doneFlag:=TRUE
+      END;
+    optionsID:
+      CASE theItem OF
+        pauseItem: SetPause(NOT paused);
+        nextItem:  ToggleNext
+      END;
+    editID:
+      IF SystemEdit(theItem-1) THEN ;
+  END;
+  HiliteMenu(0)
+END;
+
+
+BEGIN
+  InitGraf(@thePort);
+  InitFonts;
+  FlushEvents(everyEvent,0);
+  InitWindows;
+  InitMenus;
+  TEInit;
+  InitDialogs(NIL);
+  InitCursor;
+
+  SetUpMenus;
+  WITH screenBits.bounds DO
+    SetRect(dragRect,4,24,right-4,bottom-4);
+  doneFlag:=FALSE;
+
+  InitPatterns;
+  randSeed:=TickCount;
+  best:=0;
+  showNext:=TRUE;
+
+  myWindow:=GetNewWindow(windowID,@wRecord,POINTER(-1));
+  SetPort(myWindow);
+  TextFont(0);
+  NewGame;
+
+  REPEAT
+    SystemTask;
+    IF GetNextEvent(everyEvent,myEvent) THEN
+      CASE myEvent.what OF
+        mouseDown:
+          CASE FindWindow(myEvent.where,whichWindow) OF
+            inSysWindow: SystemClick(myEvent,whichWindow);
+            inMenuBar:   DoCommand(MenuSelect(myEvent.where));
+            inDrag:      DragWindow(whichWindow,myEvent.where,dragRect);
+            inContent:   IF whichWindow<>FrontWindow THEN SelectWindow(whichWindow)
+          END;
+
+        keyDown,autoKey:
+          BEGIN
+            IF BitAnd(myEvent.modifiers,cmdKey)<>0 THEN
+              DoCommand(MenuKey(CHR(BitAnd(myEvent.message,charCodeMask))))
+            ELSE
+              DoKey(CHR(BitAnd(myEvent.message,charCodeMask)));
+            { one key at a time: the keys pressed (or repeated) while this
+              one was being done are dropped, not done afterwards }
+            FlushEvents(keyDownMask+autoKeyMask,0)
+          END;
+
+        activateEvt:
+          BEGIN
+            IF BitAnd(myEvent.modifiers,activeFlag)<>0 THEN
+              DisableItem(myMenus[editM],0)
+            ELSE
+              BEGIN
+                EnableItem(myMenus[editM],0);   {for desk accessories}
+                SetPause(TRUE)
+              END;
+            DrawMenuBar
+          END;
+
+        updateEvt:
+          BEGIN
+            BeginUpdate(WindowPtr(myEvent.message));
+            DrawAll;
+            EndUpdate(WindowPtr(myEvent.message))
+          END
+      END;
+
+    IF (NOT gameOver) AND (NOT paused) AND (FrontWindow=myWindow) THEN
+      IF TickCount>=nextFall THEN
+        StepDown
+  UNTIL doneFlag
+END.

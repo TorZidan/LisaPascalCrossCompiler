@@ -15,3 +15,7 @@ tests/LOSandWorkshop3.0_WithCompiledLisaSources_DO_NOT_COMMIT.image
 
 # Apple-copyrighted Macintosh Workshop Supplement disk images for for-macintosh/tests/run_mac_tests.py
 for-macintosh/tests/workshop3.9_supplement_DO_NOT_COMMIT/
+
+# The build outputs of the BlockDrop example game (for-macintosh/example-game-BlockDrop/make.sh);
+# its disk images hold Apple's System and Finder, copied from the supplement's Mac Build Disk
+for-macintosh/example-game-BlockDrop/build/

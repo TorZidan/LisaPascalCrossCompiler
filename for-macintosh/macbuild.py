@@ -19,6 +19,10 @@ sources, as Apple's Example/Exec does in the Lisa Workshop 3.9:
                  Finder of BOOTDISK
   -n MACNAME     the application's name on the disk (default: the last part
                  of SOURCE)
+  -o OBJDIR      put the object files (.OBJ) in this folder, under the last
+                 part of their name (default: next to SOURCE); with -o .,
+                 the sources can stay in their own folder (SOURCE a path to
+                 it) and everything built is in the current directory
 
 Steps (each one only if its input exists):
   1. assemble SOURCE+Asm.TEXT           -> SOURCE+Asm.OBJ    (assembler/assembler.py)
@@ -67,22 +71,28 @@ def main() -> None:
     ap.add_argument('-d', '--disk')
     ap.add_argument('-b', '--boot-from')
     ap.add_argument('-n', '--name')
+    ap.add_argument('-o', '--objdir')
     args = ap.parse_args()
     os.environ.setdefault('LISA_BOOT', os.path.join(HERE, 'lib'))
     py = sys.executable
     src = args.source[:-5] if args.source.upper().endswith('.TEXT') else args.source
     asm = args.asm or src + 'Asm'
+
+    def obj(name: str) -> str:
+        """where the object file of name goes"""
+        return os.path.normpath(os.path.join(args.objdir, os.path.basename(name))) if args.objdir else name
+
     inputs = []
     if exists(asm):
-        run([py, os.path.join(ROOT, 'assembler', 'assembler.py'), asm, '', asm], 'Assemble')
+        run([py, os.path.join(ROOT, 'assembler', 'assembler.py'), asm, '', obj(asm)], 'Assemble')
     if exists(src):
-        run([py, os.path.join(ROOT, 'pascal', 'lpc.py'), '--3.9', '$M+', src], 'Compile')
-        inputs.append(src)
-    if exists(asm, '.OBJ'):
-        inputs.append(asm)
+        run([py, os.path.join(ROOT, 'pascal', 'lpc.py'), '--3.9', '$M+', src, '', obj(src)], 'Compile')
+        inputs.append(obj(src))
+    if exists(obj(asm), '.OBJ'):
+        inputs.append(obj(asm))
     if not inputs:
         sys.exit('macbuild: neither %s.TEXT nor %s.TEXT found' % (src, asm))
-    run([py, os.path.join(HERE, 'maclink.py'), '-o', src + 'L'] + inputs + ['<' + args.link], 'Link')
+    run([py, os.path.join(HERE, 'maclink.py'), '-o', obj(src) + 'L'] + inputs + ['<' + args.link], 'Link')
     rfile = args.rfile or src + 'R'
     rpath = exists(rfile)
     if not rpath:

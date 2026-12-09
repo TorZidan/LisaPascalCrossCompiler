@@ -103,10 +103,10 @@ def main() -> None:
         extra = [mfs.read_host_file(p) for p in args.data_file]
         if os.path.exists(args.disk):
             vol = mfs.MFSVolume(mfs.read_image(args.disk))
-            volname, boot = vol.name, vol.boot
+            volname, boot, crdate = vol.name, vol.boot, vol.crdate
             files = vol.files
         else:
-            volname, boot, files = args.volume or macname, b'', []
+            volname, boot, files, crdate = args.volume or macname, b'', [], 0
             if args.boot_from:
                 bvol = mfs.MFSVolume(mfs.read_image(args.boot_from))
                 boot = bvol.boot
@@ -141,8 +141,8 @@ def main() -> None:
             if location(f) == (0, 0, 0):
                 place(f, taken)
         files = files + new
-        data = mfs.build_image(volname, files, boot)
-        out = mfs.dc42(data) if args.disk.lower().endswith('.dc42') else data
+        data = mfs.build_image(volname, files, boot, crdate)
+        out = mfs.dc42(data, volname) if args.disk.lower().endswith('.dc42') else data
     except (OSError, ValueError) as e:
         sys.exit('maccom: %s' % e)
     open(args.disk, 'wb').write(out)
