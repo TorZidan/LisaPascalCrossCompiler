@@ -84,7 +84,7 @@ BOOT_OPT=
 if [ -f "$BUILD_DISK" ]; then
   BOOT_OPT="-b $BUILD_DISK"
 else
-  echo "note: no $BUILD_DISK: the disk image will not be a startup disk (set BUILD_DISK)"
+  echo "Note: file $BUILD_DISK not found: the generated disk image will not be a startup/bootable disk (to fix, set BUILD_DISK to a valid path to file 5-85_Mac_Build_Disk.dc42)"
 fi
 
 echo "=== $APP_NAME (Macintosh application)"
