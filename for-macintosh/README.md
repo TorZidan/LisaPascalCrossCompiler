@@ -28,15 +28,15 @@ The *Macintosh Software Supplement* floppy disk images are Apple's copyrighted s
 Bitsavers has disk images of all of them in one zip file:
 [`5-85_Workshop_Supplement.zip`](https://bitsavers.org/bits/Apple/Lisa/workshop_3.0/5-85_Workshop_Supplement.zip).
 
-You DON'T need them in order to build your own Macintosh apps. You may need them for two things:
+You DON'T need them in order to build your own Macintosh apps. You may need them for three things:
 
-* If you want to take a look at the Pascal source code for  the `Samp` example described below (it is part of the Macintosh Software Supplement disks)
+* If you want to take a look at the Pascal source code of the `Samp` example described below (it is part of the Macintosh Software Supplement disks).
 
 * If you want to run [the tests](#verification).
 
-* If you want to create a **bootable** Macintosh floppy disk image that contains your app.
+* If you want to create a **bootable** Macintosh floppy disk image that contains your app (creating non-bootable disks works even without the Supplement disks).
 
-In this case, download the zip file with `rsync` or a web browser (bitsavers refuses plain `curl` commands),
+In these cases, download the zip file with `rsync` or a web browser (bitsavers refuses plain `curl` commands),
 then extract its disk images into `tests/workshop3.9_supplement_DO_NOT_COMMIT/`,
 where the examples below and [the tests](#verification) look for them (git
 ignores that folder). To do so from this folder:
