@@ -1,11 +1,13 @@
 # Macintosh development, the Lisa Workshop way
 
-In 1984-1985 Apple developers used the Lisa Workshop (version 3.0 and later 3.9) to develop and build early
-Macintosh applications in Pascal and assembly. You can do the same, using the the *Macintosh Software Supplement* (latest version is 5/85) .
+When Apple introduced the Macintosh computer in 1984, all Macintosh
+programming by Apple and others was done in Lisa Pascal, on Apple Lisa computers, in the
+Lisa Workshop development environment. For this activity Apple created an extensive set of
+libraries containing the Macintosh toolbox interfaces, later named the *Macintosh Software Supplement*.
+Many important Macintosh programs were written in Lisa Pascal, including MacPaint, MacWrite, MacDraw, and MacTerminal ([Source](https://bitsavers.org/pdf/apple/lisa/pascal_monitor/Craig_-_A_Brief_History_of_Apple_Computers_Work_with_the_Pascal_Language_1992.pdf)).
 
-Here you can find a modern version of the *Macintosh Software Supplement* "toolkit" that can
-build Macintosh applications from Lisa Pascal and 68000 assembly
-sources. These tools reuse this repository's compiler
+Here you can find a modern rewrite (in Python) of the *Macintosh Software Supplement* toolkit that can
+build Macintosh applications written in Lisa Pascal and 68000 assembly. These tools reuse this repository's compiler
 (`pascal/`), assembler (`assembler/`) and linker (`linker/`). Like them, they
 are Python 3 tools that use the standard Python library only.
 
@@ -26,11 +28,13 @@ The *Macintosh Software Supplement* floppy disk images are Apple's copyrighted s
 Bitsavers has disk images of all of them in one zip file:
 [`5-85_Workshop_Supplement.zip`](https://bitsavers.org/bits/Apple/Lisa/workshop_3.0/5-85_Workshop_Supplement.zip).
 
-You DON'T need them in order to build your own Macintosh apps. You need them for two things:
+You DON'T need them in order to build your own Macintosh apps. You may need them for two things:
 
-* If you want to successfully build the `Samp` example below and/or run [the tests](#verification).
+* If you want to take a look at the Pascal source code for  the `Samp` example described below (it is part of the Macintosh Software Supplement disks)
 
-* If you want to create bootable Macintosh floppy disk image files that contain your app.
+* If you want to run [the tests](#verification).
+
+* If you want to create a **bootable** Macintosh floppy disk image that contains your app.
 
 In this case, download the zip file with `rsync` or a web browser (bitsavers refuses plain `curl` commands),
 then extract its disk images into `tests/workshop3.9_supplement_DO_NOT_COMMIT/`,
